@@ -20,7 +20,17 @@ export const modes=[
  ['Single Player','Choose a rival and duel the CPU.'],
  ['Two Player','Local versus on keyboard or controllers.'],
  ['Training','Try every move with unlimited energy.'],
- ['AI vs AI','Watch two challengers face off.']
+ ['AI vs AI','Watch two challengers face off.'],
+ ['Arcade','Climb five fights to face the Rift sovereign.'],
+ ['Story','Decide who controls the last gate.'],
+ ['Survival','One health bar against a rising tide.'],
+ ['Tournament','Build a four or eight player local bracket.'],
+ ['Challenges','Complete a combat objective before time expires.'],
+ ['Boss Rush','Face three elite guardians in sequence.'],
+ ['Time Attack','Beat the clock in a single sprint.'],
+ ['Randomizer','Roll a new lineup, arena and match rule.'],
+ ['Tag Team','Choose two fighters per side. Swap with Tag.'],
+ ['Custom Match','Adjust time, wins, damage and regeneration.']
 ]
 export const difficulty=['Beginner','Easy','Normal','Hard','Expert','Master','Legendary']
 export const presets=['Potato','Low','Medium','High','Ultra','Cinematic','Competitive','Custom']

@@ -108,7 +108,7 @@ kbd{font:700 .82rem "Space Grotesk";text-transform:uppercase;display:inline-bloc
 .energy{position:absolute;bottom:5%;left:5%;width:27rem}
 .energy.right{right:5%;left:auto;direction:rtl;--accent:var(--cyan)}
 .energy .bar{height:.76rem}
-.combo{position:absolute;top:21%;font:italic 800 2.36rem "Barlow Condensed";text-shadow:0 3px 6px #000}
+.combo{position:absolute;top:115%;direction:ltr;font:italic 800 2.36rem "Barlow Condensed";text-shadow:0 3px 6px #000}
 .pause{position:absolute;bottom:4.5%;left:50%;transform:translateX(-50%);background:#080b16b3;border:1px solid #fff5;padding:.62rem}
 .help{position:absolute;left:50%;transform:translateX(-50%);bottom:13%;font-size:.87rem;background:#080918ba;padding:.54rem .9rem;white-space:nowrap}
 #stats{position:absolute;right:1%;bottom:.3%;color:lime;background:black;font:12px monospace;pointer-events:none;white-space:pre}

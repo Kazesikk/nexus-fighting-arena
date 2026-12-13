@@ -1,7 +1,7 @@
 # NEXUS • Ultimate Fighting Arena
 [![Build](https://github.com/Kazesikk/nexus-fighting-arena/actions/workflows/pages.yml/badge.svg)](https://github.com/Kazesikk/nexus-fighting-arena/actions/workflows/pages.yml)
 
-An original 2.5D fighting game for desktop browsers. Eight armored fighters duel in six arenas. The first release is playable in single player, shared keyboard versus, training and CPU spectator mode. See [development status](DEVELOPMENT_STATUS.md) for scope and known limitations.
+An original 2.5D fighting game for desktop browsers. Eight armored fighters duel in six arenas. [Play NEXUS on GitHub Pages](https://kazesikk.github.io/nexus-fighting-arena/). The game supports fourteen local formats. See [development status](DEVELOPMENT_STATUS.md) for scope and known limitations.
 
 ![A duel in Neon District](benchmarks/play.jpg)
 
@@ -15,11 +15,15 @@ Use Quick Play for a match against the CPU. Fight Modes lets you select a mode, 
 | Guard | I | Num 5 | LB |
 | Special, super, ultimate | U O P | Num 4 6 9 | Y RB RT |
 | Dash | Left Shift | Num 0 | LT |
+| Tag | H | Num 7 | Select |
 | Pause | Esc | Esc | Start |
 
 A hit lets you chain light into medium into heavy. Tap guard just before impact to parry, hold guard and special to spend energy on a stronger shield, or use guard and heavy during hit stun to break a combo. Specials change with forward, back, down, light or airborne input. Super costs 40 and ultimate costs 100. Open the move list from pause for command variations. Training offers an opponent selector under pause and R resets positions.
 
 Browsers merge keyboard hardware into one set of codes. Rollover depends on the keyboard. Use Num Lock for player two or rebind. Gamepads use standard mapping in connection order. Press a button to let the browser recognize a pad. No online multiplayer.
+
+## Fight modes
+Single Player, Two Player, Training and AI vs AI are the core modes. Arcade climbs five opponents. Story lets you follow Nyx or Atlas and reach one of two endings. Survival carries remaining health between opponents. Boss Rush sends three elite opponents. Tournament seeds four or eight local fighters in a knockout bracket. Assign participants to the displayed fighters and pass the controls between bouts. Rotate seeds changes the pending order. Challenges track a chain, parry, traversal or finishing objective. Time Attack requires a knockout in 30 seconds. Randomizer can change damage and energy gain. Tag Team allows a reserve on each side. Custom Match exposes time, round wins, recovery and damage.
 
 ## Run locally
 Use Node 24 or 26 and npm. Run `npm ci`, then `npm run dev` and open the loopback link. For a production checkout run `npm run build` then `npm run preview`. Blender is only needed for editing. A WebGPU or WebGL 2 browser is required.

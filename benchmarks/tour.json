@@ -1,0 +1,19 @@
+{
+  "modes": [
+    "SINGLE PLAYER",
+    "TWO PLAYER",
+    "TRAINING",
+    "AI VS AI",
+    "ARCADE",
+    "STORY",
+    "SURVIVAL",
+    "TOURNAMENT",
+    "CHALLENGES",
+    "BOSS RUSH",
+    "TIME ATTACK",
+    "RANDOMIZER",
+    "TAG TEAM",
+    "CUSTOM MATCH"
+  ],
+  "errors": []
+}

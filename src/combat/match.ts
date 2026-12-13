@@ -17,7 +17,7 @@ export const clamp=(n:number,a=0,b=100)=>Math.min(b,Math.max(a,n))
 export class Body{
  x:number; y=0; vy=0; px:number;py=0;dir:number; hp=100; stamina=100; guard=100; energy=25; combo=0; chain=0; best=0;damage=0;hits=0;blocks=0;perfect=0
  clip='idle';frame=0; attack=-1;age=0;landed=false;stun=0;dash=0;invuln=0;double=false;airdash=false;hold=0;last=0;buffer=0;ttl=0;cd=Array(14).fill(0) as number[]
- brain=0;wait=0; history:string[]=[];tagCD=0;reserve=100;reserveId:number; assist=0; taps=[-100,-100]; moves=0;low=false
+ brain=0;wait=0; history:string[]=[];tagCD=0;reserve=100;reserveId:number; assist=0; taps=[-100,-100]; moves=0;lastHit=-1;low=false
  constructor(public id:number,public side:number,partner?:number){this.x=this.px=side?1.44:-1.44;this.dir=side?-1:1;this.reserveId=partner??id}
  pose(name:string,reset=false){if(this.clip!==name||reset)this.frame=0;this.clip=name}
 }
@@ -154,7 +154,7 @@ export class Match{
     this.emit('break',o)
    }
    let dmg=a.damage*this.opt.power*(p.id===1&&p.hp<50?1.18:1)*Math.max(.55,1-p.combo*.07)/roster[o.id][8]
-   o.hp=clamp(o.hp-dmg);p.damage+=dmg;p.hits++;p.combo++;p.best=Math.max(p.best,p.combo);p.chain=39
+   o.hp=clamp(o.hp-dmg);p.lastHit=j;p.damage+=dmg;p.hits++;p.combo++;p.best=Math.max(p.best,p.combo);p.chain=39
    o.stun=guarding?44:j===0?14:j===1?18:p.id===2&&j>=3?30:22;o.attack=-1;o.dash=0;o.hold=0;o.buffer=0;o.pose('hit',true)
    o.x=clamp(o.x+p.dir*(p.id===5&&j===2?-.23:a.push),-5.55,5.55)
    o.vy=a.launch;o.energy=clamp(o.energy+dmg*.72);p.energy=clamp(p.energy+(j<9?dmg*1.14:0))

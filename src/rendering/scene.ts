@@ -9,6 +9,29 @@ import {backdrop} from './sky'
 
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const assets=new Map<string,Promise<GLTF>>()
+// Evict only resources outside the last two complete lineups. Clones share geometry.
+function trimCache(active:string[]){
+ for(const key of active){const entry=assets.get(key);if(entry){assets.delete(key);assets.set(key,entry)}}
+ while(assets.size>10){
+ const key=assets.keys().next().value!
+ const old=assets.get(key)!;assets.delete(key)
+ void old.then(g=>g.scene.traverse(obj=>{
+   if(obj instanceof T.Mesh){
+    obj.geometry.dispose()
+    const m=obj.material as T.MeshStandardMaterial
+    m.map?.dispose();m.dispose()
+   }
+ })).catch(()=>{})
+ }
+}
+function shadow(){
+ const img=document.createElement('canvas');img.width=img.height=128
+ const ctx=img.getContext('2d')!,grad=ctx.createRadialGradient(64,64,0,64,64,64)
+ grad.addColorStop(0,'#00000aef');grad.addColorStop(.52,'#00000b99');grad.addColorStop(1,'#00000b00')
+ ctx.fillStyle=grad;ctx.fillRect(0,0,128,128)
+ const m=new T.Mesh(new T.PlaneGeometry(1.86,.75),new T.MeshBasicMaterial({map:new T.CanvasTexture(img),transparent:true,depthWrite:false}))
+ m.rotation.x=-Math.PI/2;return m
+}
 function asset(key:string){
  if(!assets.has(key))assets.set(key,loader.loadAsync(file(key+'.glb')).catch(e=>{assets.delete(key);throw e}))
  return assets.get(key)!
@@ -56,9 +79,11 @@ export class Stage{
  scene=new T.Scene();cam=new T.PerspectiveCamera(33,1,.05,95)
  renderer=new T.WebGPURenderer({canvas:document.querySelector('canvas')!,antialias:true,forceWebGL:location.search.includes('webgl')})
  sky?:T.Texture;arena?:T.Group;orbit?:T.Object3D;idx=0;mode='menu';actors:Actor[]=[];loading=0;time=0;shake=0;adaptive=1;token=0;key='';target=0;flash=new T.PointLight(0xff8833,0,4)
- sparks=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}),310)
+ sparks=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}),520)
  parts=Array.from({length:110},()=>({x:0,y:0,dx:0,dy:0,l:0,c:'#ffffff'}));cursor=0
+ shadows=[shadow(),shadow()]
  constructor(){
+  this.scene.add(...this.shadows)
   const light=(color:number,intensity:number,x:number,y:number,z:number)=>{const a=new T.DirectionalLight(color,intensity);a.position.set(x,y,z);this.scene.add(a)}
   this.scene.add(new T.HemisphereLight(0xfffaff,0x8497ee,1.39),this.flash)
   light(0xfff1e4,2.38,-3,6,3); light(0xff5929,5,3,2,-3);light(0x5caeff,3.8,-4,2,-2)
@@ -68,7 +93,7 @@ export class Stage{
  resize(){
   const scale=S.res/100*this.adaptive
   this.resolution=scale
-  this.cam.aspect=innerWidth/innerHeight;this.cam.updateProjectionMatrix();this.skyKey=''
+  this.cam.aspect=innerWidth/innerHeight;this.cam.updateProjectionMatrix()
  }
  skyKey=''
  resolution=1
@@ -84,6 +109,7 @@ export class Stage{
   this.actors.forEach(a=>a.dispose())
   this.actors=players.map((g,i)=>new Actor(ids[i],g!,!!i&&ids[0]===ids[1]))
   this.actors.forEach(a=>this.scene.add(a.root))
+  trimCache([...ids.map(i=>'f'+i),'a'+idx])
   this.scene.fog=menu?null:new T.FogExp2(stages[idx][3],.057)
   this.parts.forEach(p=>p.l=0)
   this.draw(.001)
@@ -96,7 +122,7 @@ export class Stage{
    Object.assign(this.parts[this.cursor++%110],{x,y,dx:Math.cos(a)*s,dy:Math.sin(a)*s,l:.13+Math.random()*.23,c:i%3===0?'#fff5cd':c})
   }
  }
- particles(dt:number,menu:boolean){
+ particles(dt:number,menu:boolean,match?:Match){
   let ix=0
   const col=new T.Color()
   const put=(x:number,y:number,z:number,w:number,h:number,angle:number,c:string)=>{
@@ -112,6 +138,41 @@ export class Stage{
     p.l-=dt;p.x+=p.dx*dt;p.y+=p.dy*dt;p.dy-=dt*7
     put(p.x,p.y,.48,p.l*.67,.016,Math.atan2(p.dy,p.dx),p.c)
   }
+  if(match)for(const p of match.p){
+   const color=roster[p.id][3]
+   const x=p.x,y=p.y+1.31
+   const act=attacks[p.id][p.attack]
+   if(p.clip==='shield'||p.invuln>0){
+    for(let i=0;i<20;i++){
+     const a=-1.35+i*.14
+     put(x+p.dir*.68*Math.cos(a),y-.21+Math.sin(a),.28,.162,.024,p.dir*(Math.PI/2+a),color)
+    }
+   }
+   if(!act||p.attack<3)continue
+   const phase=p.age/act.start
+   const amp=(p.attack>=12?.28:p.attack>=9?.18:.089)
+   const z=p.low?.49:y
+   const size=Math.min(1,phase)
+   if(phase<=1){
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/8+time*4
+      put(x+p.dir*.51+Math.cos(a)*amp*size*1.6,z+Math.sin(a)*amp*size*1.6,.37,amp*.7,.024,a+1.6,color)
+    }
+   }
+   if(phase<.67||p.age>act.start+act.active+5)continue
+   const length=act.range*Math.min(1,(phase-.67)*3)
+   const steps=S.fx>30?24:12
+   const strength=1-Math.max(0,(p.age-act.start-act.active)/6)
+   for(let j=0;j<steps;j++){
+    const f=j/steps
+    const lift=(act.launch>3?.54*f:0)
+    const v=Math.sin(f*3.14)
+    const amp2=(p.id%2?.5:1.04)*amp
+    const wobble=Math.sin(j*1.32+Math.floor(time*24))*amp2*v
+    put(x+p.dir*(.32+f*(length-.32)),z+lift+wobble,.27,Math.max(.06,length/steps*1.5),amp*strength,0,color)
+    if(S.fx>35)put(x+p.dir*(.31+f*(length-.32)),z+lift-.52*wobble,.28,Math.max(.06,length/steps*1.4),amp*.43*strength,0,'#fff8dd')
+   }
+  }
   this.sparks.count=ix;this.sparks.instanceMatrix.needsUpdate=true
   if(this.sparks.instanceColor)this.sparks.instanceColor.needsUpdate=true
  }
@@ -124,7 +185,8 @@ export class Stage{
   if(this.orbit){if(!this.idx)this.orbit.position.x=tm*1.9%26-13;else this.orbit.rotation.z=tm*.15}
   this.shake*=Math.exp(-dt*17);this.flash.intensity*=Math.exp(-dt*18)
   const movement=S.reduce?0:S.shake/100*this.shake*(Math.random()-.5)
-  this.particles(dt,menu)
+  this.particles(dt,menu,match)
+  this.shadows.forEach((s,i)=>s.visible=!menu&&i<this.actors.length)
   const film=!S.reduce&&match?.cinema?Math.sin(match.cinema*Math.PI/42):0
   const [one,two]=match?.p??[]
   const span=one?Math.abs(one.x-two.x):3
@@ -142,8 +204,11 @@ export class Stage{
       root.position.set(p?p.px+(p.x-p.px)*alpha:i?1.46:-1.46,p?p.py+(p.y-p.py)*alpha:0,0)
       root.rotation.y=-(p?.dir??(i?-1:1))*.24
       root.scale.x=p?.dir??(i?-1:1)
+      this.shadows[i].position.set(root.position.x,.013,0)
+      this.shadows[i].material.opacity=1-root.position.y*.36
       const move=p&&attacks[p.id][p.attack]
-      actor.pose(intro>0?'enter':p?.clip??'idle',dt,p?.age,move?move.start+move.active+move.end:undefined)
+      const phase=p&&move?(p.age<=move.start?.42*p.age/move.start:.42+.58*(p.age-move.start)/(move.active+move.end)):undefined
+      actor.pose(intro>0?'enter':p?.clip??'idle',dt,phase,move?1:undefined)
     }
   }
   const canvas=this.renderer.domElement

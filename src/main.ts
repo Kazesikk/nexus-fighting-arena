@@ -1,4 +1,6 @@
 import './ui/style.css'
+import {Circuit,story,tasks} from './combat/circuit'
+let run:Circuit,task=0,size=4,branch=0,modifiers=true
 import {Stage} from './rendering/scene'
 import {audio,track,sound,speak} from './audio'
 import {Controls,short,clear} from './input'
@@ -38,19 +40,31 @@ function modeScreen(){
 function choose(i:number,quick=false){
  opt={...rules,mode:modes[i][0],level:S.level}
  idx=save.stage;picks=[save.hero,(save.hero+1)%roster.length,(save.hero+2)%roster.length,(save.hero+3)%roster.length]
+ task=0;branch=0;size=4;modifiers=true
+ run=new Circuit(opt,picks,idx)
  if(quick)start();else setup()
 }
-function setup(){
+function setup(focus=0){
  state='setup'
- open('panel',()=>'<div class="sheet">'+heading('Match setup',opt.mode)+'<div class="stack">'+major('Choose fighters',()=>pick(0))+btn('Difficulty <strong>'+difficulty[opt.level]+'</strong>',()=>{opt.level=cycle(opt.level+1,7);setup();select(1)},'row')+btn('How to play',()=>moves(setup),'row')+'</div></div>'+foot('Local play'),modeScreen)
+ const local=['Two Player','Tournament'].includes(opt.mode)
+ const option=(title:string,value:string,fn:()=>void,i:number)=>btn(title+'<strong>'+value+' ›</strong>',()=>{fn();setup(i)},'row')
+ const advance=(field:'time'|'wins'|'regen'|'power',values:number[])=>{opt[field]=values[(values.indexOf(opt[field])+1)%values.length]}
+ open('panel',()=>'<div class="sheet">'+heading('Match setup',opt.mode)+'<div class="stack">'+
+ (run.tournament?major('Seed bracket',start):opt.mode==='Randomizer'?major('Roll lineup',start):major('Choose fighters',()=>pick(0)))+
+ (local?'':option('Difficulty',difficulty[opt.level],()=>{opt.level=cycle(opt.level+1,7)},1))+
+ (opt.mode==='Custom Match'?option('Timer',opt.time+' s',()=>advance('time',[30,45,60,90,120]),2)+option('First to',String(opt.wins),()=>advance('wins',[1,2,3]),3)+option('Recharge',opt.regen+'×',()=>advance('regen',[.5,1,1.5,2]),4)+option('Damage',opt.power+'×',()=>advance('power',[.5,1,1.5,2]),5):'')+
+ (run.tournament?option('Participants',String(size),()=>{size=size===4?8:4},1):'')+
+ (opt.mode==='Challenges'?option('Goal',tasks[task],()=>{task=cycle(task+1,4)},2):'')+
+ (opt.mode==='Randomizer'?option('Modifiers',modifiers?'On':'Off',()=>{modifiers=!modifiers},2):'')+
+ btn('How to play',()=>moves(()=>setup()),'row')+'</div></div>'+foot('Local play'),modeScreen,focus)
 }
 function pick(side:number){
  state='pick'
- const slots=opt.mode==='Tag Team'?4:2
+ const slots=opt.mode==='Tag Team'?4:run.path?1:2
  const name=side===0?'Player 01':side===1?'Rival':'Reserve '+(side-1)
- const go=()=>{if(side+1<slots)pick(side+1);else arena()}
+ const go=()=>{if(side+1<slots)pick(side+1);else if(opt.mode==='Story')prologue();else arena()}
  const show=(i:number)=>{picks[side]=i;pick(side)}
- void stage.set('preview',idx,picks.slice(0,2)).catch(fail)
+ void stage.set('preview',idx,side>=2?picks.slice(2,4):picks.slice(0,2)).catch(fail)
  const r=roster[picks[side]]
  open('select',()=>`<div class="pick"><div class="name">${label('Select • '+name)}<h1>${r[0]}</h1><p>${r[1]} &nbsp; / &nbsp; ${r[2]}</p><p>${r[5]}</p></div><div class="name">${label(opt.mode)}<h2>${roster[picks[0]][0]} &nbsp; vs &nbsp; ${roster[picks[1]][0]}</h2></div></div>
  <div class="roster">${btn('Random',()=>show(Math.floor(Math.random()*roster.length)))}${roster.map((r,i)=>btn(thumb(i)+'<span>'+r[0]+'</span>',()=>show(i),'tile '+(picks[side]===i?'chosen':''))).join('')}${major('Lock in',go)}</div>`+foot('Choose '+name),()=>side?pick(side-1):setup(),roster.length+1)
@@ -58,9 +72,31 @@ function pick(side:number){
 function arena(){
  state='arena'
  void stage.set('preview',idx,[]).catch(fail)
- open('select',()=>'<div class="pick"><div>'+heading('Choose arena',stages[idx][0])+'<p>'+stages[idx][1]+'</p></div>'+major('Fight',start)+'</div><div class="roster">'+stages.map((s,i)=>btn('<img src="'+file('a'+i+'.png')+'"><span>'+s[0]+'</span>',()=>{idx=i;arena()},'tile stage '+(idx===i?'chosen':''))).join('')+'</div>'+foot('Arena select'),()=>pick(opt.mode==='Tag Team'?3:1))
+ open('select',()=>'<div class="pick"><div>'+heading('Choose arena',stages[idx][0])+'<p>'+stages[idx][1]+'</p></div>'+major('Fight',start)+'</div><div class="roster">'+stages.map((s,i)=>btn('<img src="'+file('a'+i+'.png')+'"><span>'+s[0]+'</span>',()=>{idx=i;arena()},'tile stage '+(idx===i?'chosen':''))).join('')+'</div>'+foot('Arena select'),()=>pick(opt.mode==='Tag Team'?3:run.path?0:1))
 }
-function start(){round=1;scores=[0,0];void loadRound()}
+function prologue(){
+ state='story'
+ const choice=(n:number)=>{branch=n;start()}
+ open('dim',()=>'<div class="center">'+heading(roster[picks[0]][0],story[0][0])+'<p>'+roster[picks[0]][4]+'</p><p>'+story[0][1]+'</p><div class="flex">'+major('Follow Nyx',()=>choice(1))+btn('Find Atlas',()=>choice(2))+'</div></div>',()=>pick(0))
+}
+function start(){
+ if(run?.first!==undefined&&run.leg>0)opt.level=run.first
+ if(opt.mode==='Randomizer'){
+ picks=[0,1].map(()=>Math.floor(Math.random()*roster.length));idx=Math.floor(Math.random()*stages.length)
+ opt.regen=modifiers?Math.random()>.5?2:.5:1;opt.power=modifiers?Math.random()>.5?1.5:.75:1
+ }
+ run=new Circuit(opt,picks,idx);run.size=size;run.task=task;run.branch=branch;run.init()
+ bout()
+}
+function bout(){
+ round=1;scores=[0,0];idx=run.arena
+ if(!(run.path||run.tournament||['Randomizer','Challenges','Time Attack'].includes(opt.mode))){void loadRound();return}
+ state='brief';match=undefined
+ void stage.set('preview',idx,picks.slice(0,2)).catch(fail)
+ const scene=story[run.leg===0?branch:3]
+ const text=run.tournament?'Remaining bracket • '+run.entrants.map(id=>roster[id][0]).join(' / ')+(run.next.length?' • Qualified '+run.next.map(id=>roster[id][0]).join(', '):''):opt.mode==='Story'?scene[1]:opt.mode==='Challenges'?run.objective:opt.mode==='Time Attack'?'Win by knockout in 30 seconds.':opt.mode==='Randomizer'?opt.power+'× damage • '+opt.regen+'× regeneration':opt.mode==='Survival'?Math.ceil(run.hp)+'% health remaining':difficulty[opt.level]+' • Fight '+(run.leg+1)+' of '+run.line.length
+ open('select',()=>'<div class="pick"><div>'+heading(opt.mode+' • '+(run.leg+1),opt.mode==='Story'?scene[0]:roster[picks[0]][0]+' vs '+roster[picks[1]][0])+'<p style="max-width:50rem">'+text+'</p></div></div><div class="roster">'+major('Begin duel',()=>void loadRound())+(run.tournament?btn('Rotate seeds',()=>{run.entrants.push(run.entrants.shift()!);run.prepare();bout()}):'')+'</div>'+foot(stages[idx][0]),modeScreen)
+}
 async function loadRound(){
  const token=++serial
  state='load';match=undefined;clear()
@@ -70,8 +106,8 @@ async function loadRound(){
  if(token!==serial)return
  await stage.renderer.compileAsync(stage.scene,stage.cam)
  if(token!==serial)return
- match=new Match(picks,opt)
- intro=S.skip||opt.mode==='Training'?0:1.75;ended=0;acc=0;track(idx);hud();speak('Round '+round)
+ match=new Match(picks,opt);match.p[0].hp=run.hp;save.stage=idx;persist();speak(['The storm remembers.','Keep the fire alive.','I remember summer.','The pass will hold.','Watch your shadow.','I carry the stars.','Try to keep up.','One gate remains.'][picks[0]],true,picks[0])
+ intro=S.skip||opt.mode==='Training'?0:1.75;ended=0;acc=0;track(idx);hud();if(!S.voices)speak('Round '+round)
  }catch(e){fail(e)}
 }
 function hud(){
@@ -90,9 +126,9 @@ function meters(){
  }
  const energy=m.p.map((p,i)=>`<div class="energy ${i?'right':''}"><div class="flex spread"><strong>${Math.floor(p.energy)} &nbsp; ${p.energy>=100?'ULTIMATE':p.energy>=40?'SUPER':'ENERGY'}</strong><small>${opt.mode==='Tag Team'?roster[p.reserveId][0]+' '+Math.round(p.reserve)+'%':p.cd[3]?'RECHARGE':'SPECIAL ◆'}</small></div>${bar(p.energy)}</div>`).join('')
  const practice=opt.mode==='Training'
- const str=`<div class="hud">${player(0)}<div class="mid"><strong>${practice?'∞':Math.ceil(m.remaining/60)}</strong><small>R ${round}</small></div>${player(1)}</div>${energy}`+(practice?'<div class="help">Reset [R] &nbsp; • &nbsp; Esc for moves &nbsp; | &nbsp; '+m.p[0].history.map(k=>commands.filter((_,j)=>Number(k)&1<<j).join('+')).join(' ← ')+'</div>':'')
+ const str=`<div class="hud">${player(0)}<div class="mid"><strong>${practice?'∞':Math.ceil(m.remaining/60)}</strong><small>R ${round}</small></div>${player(1)}</div>${energy}`+(practice?'<div class="help">Reset [R] &nbsp; • &nbsp; Esc for moves &nbsp; | &nbsp; '+m.p[0].history.map(k=>commands.filter((_,j)=>Number(k)&1<<j).join('+')).join(' ← ')+'</div>':opt.mode==='Challenges'?'<div class="help">'+run.objective+'</div>':'')
  if(str!==oldText||!document.querySelector('#meters')?.firstChild){document.querySelector('#meters')!.innerHTML=str;oldText=str}
- const msg=ended>0?(m.winner===2?'Draw':m.remaining?'K.O.':'Time'):intro>.58?'Round '+round:intro>0?'Fight':m.cinema&&!S.reduce?'Nexus':''
+ const msg=ended>0?(opt.mode==='Challenges'&&run.goalMet(m)?'Goal!':m.winner===2?'Draw':m.remaining?'K.O.':'Time'):intro>.58?'Round '+round:intro>0?'Fight':m.cinema&&!S.reduce?'Nexus':''
  if(msg!==fx.textContent)fx.innerHTML=msg?'<b>'+msg+'</b>':''
 }
 function pause(){
@@ -104,13 +140,19 @@ function finish(){
  if(w<2)scores[w]++
  if(w!==2&&scores[w]<opt.wins){round++;void loadRound();return}
  state='end'
- const [a,b]=m.p,watch=opt.mode==='AI vs AI',won=w===0
+ const [a,b]=m.p,watch=opt.mode==='AI vs AI',won=w===0&&!(opt.mode==='Challenges'&&!run.goalMet(m)&&!(task===3&&a.lastHit>=3))
  const gained=watch?0:won?155:55
  if(!watch){save.xp+=gained;save.mastery[a.id]+=gained;save.combo=Math.max(save.combo,a.best);if(won)save.wins++;else if(w===1)save.losses++}
- const caption=w===2?'Draw':roster[m.p[w].id][0]+' wins'
+ const outcome=run.record(m,w)
+ const next=outcome==='next'||outcome==='retry'
+ if(outcome==='champion')save.cups++
+ if(opt.mode==='Challenges'&&outcome==='clear'&&!save.challenges.includes(task))save.challenges.push(task)
+ if(opt.mode==='Time Attack'&&won&&outcome!=='lost'&&(save.fastest===0||m.t<save.fastest))save.fastest=m.t
+ const caption=outcome==='champion'?roster[m.p[w].id][0]+' • Champion':outcome==='clear'?'Cleared':outcome==='lost'?'Run ended':w===2?'Draw':roster[m.p[w].id][0]+' wins'
+ const extra=opt.mode==='Survival'?run.won+' rivals defeated':opt.mode==='Time Attack'?(m.t/60).toFixed(2)+' seconds':opt.mode==='Story'&&outcome==='clear'?branch===1?'Nyx holds the mirror steady. The missing voices guide the last train home.':'Atlas anchors the seal. The city wakes beneath an unfamiliar, peaceful sky.':opt.mode==='Challenges'?run.objective:''
  save.history.unshift(roster[a.id][0]+' vs '+roster[b.id][0]+' • '+caption+' • '+opt.mode);save.history.length=Math.min(50,save.history.length);persist()
  speak(caption)
- open('dim',()=>'<div class="center">'+heading(opt.mode+' • '+scores.join(' / '),caption)+'<p>Last round &nbsp; / &nbsp; Hits '+a.hits+' – '+b.hits+' &nbsp; / &nbsp; Best combo '+a.best+' – '+b.best+' &nbsp; / &nbsp; +'+gained+' XP</p><div class="flex">'+major('Rematch',start)+btn('Select fighters',()=>pick(0))+btn('Main menu',home)+'</div></div>',home)
+ open('dim',()=>'<div class="center">'+heading(opt.mode+' • '+scores.join(' / '),caption)+'<p>'+extra+'</p><p>Last round &nbsp; / &nbsp; Hits '+a.hits+' – '+b.hits+' &nbsp; / &nbsp; Best combo '+a.best+' – '+b.best+' &nbsp; / &nbsp; +'+gained+' XP</p><div class="flex">'+(next?major('Continue',()=>{run.advance();bout()}):major(run.path||run.tournament?'New run':'Rematch',start)+btn('Match setup',()=>choose(modes.findIndex(x=>x[0]===opt.mode))))+btn('Main menu',home)+'</div></div>',home)
 }
 function key(k:string){
  if(state==='fight'){
@@ -127,7 +169,7 @@ function fail(e:unknown){
 let last=0,rendered=0,fpsTime=0,count=0
 function loop(now:number){
  requestAnimationFrame(loop)
- const dt=Math.min(.1,(now-last)/1000);last=now
+ const dt=last?Math.min(.4,(now-last)/1000):0;last=now
  controls.poll()
  if(state==='fight'&&match){
   if(intro>0){if(intro>.58&&intro-dt<=.58)speak('Fight');intro=Math.max(0,intro-dt);clear()}
@@ -143,6 +185,9 @@ function loop(now:number){
      }
      if(ev.type==='tag')void stage.set('fight',idx,match.p.map(p=>p.id)).catch(fail)
     }
+    if(run.goalMet(match)){match.winner=0;match.p[0].attack=-1;match.p[1].attack=-1;match.p[0].pose('win');match.p[1].pose('down')}
+    if(opt.mode==='Time Attack'&&match.remaining<=0){match.winner=1;match.p[0].pose('down');match.p[1].pose('win')}
+    if(opt.mode==='Training'&&match.p[0].best>save.training){save.training=match.p[0].best;persist()}
     if(match.winner>=0){ended=.001;break}
    }
   }
@@ -150,12 +195,12 @@ function loop(now:number){
  if(S.limit&&now-rendered<1000/S.limit-.6)return
  const delta=Math.min(.1,(now-rendered)/1000);rendered=now
  if(state==='fight')meters()
- stage.draw(state==='paused'?0:delta,match,Math.min(1,acc*60),intro)
+ stage.draw(state==='paused'||match?.freeze?0:delta,match,ended?1:Math.min(1,acc*60),intro)
  count++
  if(now-fpsTime>1000){
  const fps=1000*count/(now-fpsTime),info=stage.renderer.info
  stats.textContent=S.stats?`${fps.toFixed(1)} fps • ${(1000/fps).toFixed(2)} ms • ${info.render.drawCalls} calls • ${info.render.triangles} tris • ${info.memory.geometries} geometry • ${(info.memory.total/1048576).toFixed(1)} MB`:''
- if(S.auto&&S.quality<5&&fpsTime&&state==='fight'){
+ if(S.auto&&S.quality!==5&&fpsTime&&state==='fight'){
  const scale=Math.min(1,Math.max(.62,stage.adaptive+(fps<Math.min(S.limit||60,60)*.78?-.08:fps>58?.04:0)))
  if(scale!==stage.adaptive){stage.adaptive=scale;stage.resize()}
  }
@@ -179,7 +224,7 @@ function collection(){
 function career(){
  state='career'
  const feats=[['First light',save.wins>=1],['On a roll',save.wins>=5],['Chain reaction',save.combo>=3],['A new rank',xp()>1],['Champion',save.cups>0]]
- open('panel',()=>'<div class="sheet">'+heading('Level '+xp()+' • '+save.xp+' XP','Career')+'<div class="flex">'+[save.wins+' wins',save.losses+' losses',save.combo+' best combo'].map(s=>'<h3>'+s+'</h3>').join(' &nbsp; / &nbsp; ')+'</div><div class="flex">'+feats.map(([title,on])=>'<span style="color:'+(on?'var(--accent)':'#aaa')+'">'+(on?'◆ ':'◇ ')+title+'</span>').join('')+'</div><h3>Match history</h3><div class="cards">'+(save.history.map(s=>'<div class="stat">'+esc(s)+'</div>').join('')||'<p>Your first match will appear here.</p>')+'</div>'+btn('Return',home)+'</div>'+foot('Local profile'),home)
+ open('panel',()=>'<div class="sheet">'+heading('Level '+xp()+' • '+save.xp+' XP','Career')+'<div class="flex">'+[save.wins+' wins',save.losses+' losses',save.combo+' best combo',save.cups+' cups',save.challenges.length+'/4 goals',save.fastest?(save.fastest/60).toFixed(2)+' s record':save.training+' training chain'].map(s=>'<h3>'+s+'</h3>').join(' &nbsp; / &nbsp; ')+'</div><div class="flex">'+feats.map(([title,on])=>'<span style="color:'+(on?'var(--accent)':'#aaa')+'">'+(on?'◆ ':'◇ ')+title+'</span>').join('')+'</div><h3>Match history</h3><div class="cards">'+(save.history.map(s=>'<div class="stat">'+esc(s)+'</div>').join('')||'<p>Your first match will appear here.</p>')+'</div>'+btn('Return',home)+'</div>'+foot('Local profile'),home)
 }
 function moves(back:()=>void){
  const i=back===collection?save.hero:picks[0]
@@ -215,6 +260,6 @@ function extras(){
  state='extras'
  const download=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(save)],{type:'application/json'}));a.download='nexus-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
  const upload=()=>{const f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=async()=>{try{const data=JSON.parse(await f.files![0].text());if(confirm('Replace local progress with this save?')){apply(data);persist();location.reload()}}catch{alert('Invalid NEXUS save')}};f.click()}
- open('panel',()=>'<div class="sheet">'+heading('Nexus • '+__VERSION__,'Extras')+'<div class="stack">'+btn('How to play',()=>moves(extras),'row')+btn('Export save',download,'row')+btn('Import save',upload,'row')+(update?btn('Apply update '+esc(update),()=>location.reload(),'row'):'')+'<h3>Credits</h3><p>Original modeling and animation in Blender. Engine built with Three.js and TypeScript. Music and effects synthesized with Web Audio. Type by Barlow and Space Grotesk.</p><h3>Update history</h3><p>0.1 • The first duel. Kaizen and Ember meet in Neon District.</p>'+btn('Return',home)+'</div></div>'+foot('Local data • IndexedDB'),home)
+ open('panel',()=>'<div class="sheet">'+heading('Nexus • '+__VERSION__,'Extras')+'<div class="stack">'+btn('How to play',()=>moves(extras),'row')+btn('Export save',download,'row')+btn('Import save',upload,'row')+(update?btn('Apply update '+esc(update),()=>location.reload(),'row'):'')+'<h3>Credits</h3><p>Original modeling and animation in Blender. Engine built with Three.js and TypeScript. Music and effects synthesized with Web Audio. Type by Barlow and Space Grotesk.</p><h3>Update history</h3><p>0.3 • Fourteen match formats, campaign paths and brackets.</p><p>0.2 • Eight fighters and six arenas.</p><p>0.1 • The first duel. Kaizen and Ember meet in Neon District.</p>'+btn('Return',home)+'</div></div>'+foot('Local data • IndexedDB'),home)
 }
 void boot().catch(fail)

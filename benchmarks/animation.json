@@ -4,6 +4,18 @@
   "stages": 40,
   "clips": 4800,
   "garments": 192,
+  "triangles": {
+    "fighters": [
+      459998,
+      313002,
+      179856
+    ],
+    "stages": [
+      835076,
+      568236,
+      324202
+    ]
+  },
   "samples": 14400,
   "method": "GLTFLoader and MeshoptDecoder, three keyed times per clip with animated skin samples"
 }

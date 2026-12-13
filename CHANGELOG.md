@@ -1,4 +1,6 @@
 # Release notes
+## 0.5.0 • Adaptive geometry
+Fighters and arenas have three levels of detail. A worker builds lower triangle counts on demand while the original model remains visible. Mesh detail responds to the preset, resolution and camera distance. The performance overlay displays the active level. The menu now shows a pending release as soon as the version check detects it. The game waits for a manual reload or an update from Extras.
 ## 0.4.1 • Simultaneous hits and fairer CPU matches
 Both sides choose actions from the same frame and get independent random numbers. Attacks landing on the same frame can trade. Fighter speed now affects startup and recovery. Adjusted defense, power and spacing. Automated tests replay each pair in both directions across all seven difficulties.
 ## 0.4.0 • Full roster

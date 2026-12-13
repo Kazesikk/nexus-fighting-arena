@@ -4,7 +4,7 @@ The original models, rig and motion scripts, portraits, backgrounds, icons and g
 | Runtime component | Source and license |
 |---|---|
 | Three.js including GLTFLoader and SkeletonUtils | [MIT](public/licenses/three.txt) |
-| Meshoptimizer decoder distributed with Three.js | [MIT](public/licenses/meshoptimizer.txt) |
+| Meshoptimizer decoder and simplifier | [MIT](public/licenses/meshoptimizer.txt) |
 | Barlow Condensed via Fontsource | [SIL OFL](public/licenses/barlow-condensed.txt) |
 | Space Grotesk via Fontsource | [SIL OFL](public/licenses/space-grotesk.txt) |
 

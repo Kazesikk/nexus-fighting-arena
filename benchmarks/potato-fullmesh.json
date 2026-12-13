@@ -1,0 +1,18 @@
+{
+  "resolution": [
+    640,
+    360
+  ],
+  "backend": "WebGL 2",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "frames": 56,
+  "meanFPS": 8.30577102768993,
+  "p50ms": 115.19999999925494,
+  "p95ms": 129,
+  "overlay": "8.7 fps • 114.81 ms • 27 calls • 71153 tris • LOD 0 • 28 geometry • 17.2 MB",
+  "preset": "Potato",
+  "baseline": true,
+  "browser": "151.0.7922.173",
+  "hardwareRequested": false,
+  "errors": []
+}

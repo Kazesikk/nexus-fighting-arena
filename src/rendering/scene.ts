@@ -6,6 +6,7 @@ import { paint, file, roster, stages } from "../content";
 import { settings as S, save } from "../settings";
 import { attacks, clamp, type Match } from "../combat/match";
 import { backdrop } from "./sky";
+import { prepareLevels, selectLevel, disposeLevels } from "./lod";
 
 if (typeof Worker !== "undefined" && navigator.hardwareConcurrency >= 4)
   MeshoptDecoder.useWorkers(2);
@@ -28,7 +29,7 @@ function trimCache(active: string[]) {
       .then((g) =>
         g.scene.traverse((obj) => {
           if (obj instanceof T.Mesh) {
-            obj.geometry.dispose();
+            disposeLevels(obj.geometry);
             const m = obj.material as T.MeshStandardMaterial;
             m.map?.dispose();
             m.dispose();
@@ -151,7 +152,8 @@ class Actor {
     this.root.removeFromParent();
   }
 }
-const v = new T.Object3D();
+const v = new T.Object3D(),
+  particleColor = new T.Color();
 export class Stage {
   scene = new T.Scene();
   cam = new T.PerspectiveCamera(33, 1, 0.05, 95);
@@ -230,6 +232,46 @@ export class Stage {
   }
   skyKey = "";
   resolution = 1;
+  private readonly fullMesh = new URLSearchParams(location.search).has(
+    "fullmesh",
+  );
+  detail = 0;
+  private detailRequest = -1;
+  private detailToken = 0;
+  private updateDetail(distance: number) {
+    // Keep portrait and motion previews at full resolution. Use a little hysteresis
+    // around zoom thresholds to avoid switching geometry during small camera motions.
+    const distant = distance > (this.detail === 0 ? 10 : 9.1);
+    const small = distance > (this.detail === 2 ? 14 : 15);
+    const target =
+      this.mode !== "fight" || this.fullMesh
+        ? 0
+        : S.quality === 0 || this.resolution <= 0.65 || small
+          ? 2
+          : S.quality === 6 || this.resolution < 0.92 || distant
+            ? 1
+            : 0;
+    if (this.detailRequest === target) return;
+    this.detailRequest = target;
+    const id = ++this.detailToken;
+    const roots = this.actors.map((a) => a.root);
+    if (this.arena) roots.push(this.arena);
+    const apply = () => {
+      if (id !== this.detailToken) return;
+      for (const root of roots) selectLevel(root, target);
+      this.detail = target;
+    };
+    if (!target) apply();
+    else
+      void Promise.all(roots.map(prepareLevels))
+        .then(apply)
+        .catch(() => {
+          // Fall back to the full mesh on browsers that block workers or WebAssembly.
+          if (id !== this.detailToken) return;
+          this.detail = 0;
+          for (const root of roots) selectLevel(root, 0);
+        });
+  }
   async set(mode: string, idx: number, ids: number[]) {
     const n = ++this.token;
     const menu = mode === "menu";
@@ -238,6 +280,8 @@ export class Stage {
       ...ids.map((id) => asset("f" + id)),
     ]);
     if (n !== this.token) return;
+    this.detailRequest = -1;
+    this.detail = 0;
     this.mode = mode;
     this.idx = idx;
     this.target = 0;
@@ -283,7 +327,7 @@ export class Stage {
   }
   particles(dt: number, menu: boolean, match?: Match) {
     let ix = 0;
-    const col = new T.Color();
+    const col = particleColor;
     const put = (
       x: number,
       y: number,
@@ -433,6 +477,7 @@ export class Stage {
           (span + 2.55) / (0.58 * a),
         ) *
         (1 - film * 0.11);
+    this.updateDetail(d);
     const target = one ? (one.x + two.x) / 2 : 0;
     this.target += (target - this.target) * (1 - Math.exp(-dt * 13));
     cam.position.set(

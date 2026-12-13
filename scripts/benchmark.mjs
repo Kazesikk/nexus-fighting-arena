@@ -1,6 +1,18 @@
 import { chromium } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 const hardware = process.argv.includes("--hardware");
+const preset = process.argv.includes("--potato")
+  ? "Potato"
+  : process.argv.includes("--competitive")
+    ? "Competitive"
+    : "High";
+const baseline = process.argv.includes("--fullmesh");
+const label =
+  (hardware
+    ? "hardware"
+    : preset === "High"
+      ? "browser"
+      : preset.toLowerCase()) + (baseline ? "-fullmesh" : "");
 const browser = await chromium.launch({
   channel: process.env.CI ? undefined : "chrome",
   headless: !hardware,
@@ -22,14 +34,33 @@ try {
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });
-  await page.goto(process.env.APP_URL || "http://127.0.0.1:5187/");
+  const url = new URL(process.env.APP_URL || "http://127.0.0.1:5187/");
+  if (baseline) url.searchParams.set("fullmesh", "1");
+  await page.goto(url.href);
   await page.getByText("Settings", { exact: true }).click();
+  const row = page.locator("button").filter({ hasText: "Preset" }).first();
+  for (
+    let n = 0;
+    n < 8 &&
+    !(await row.innerText()).toLowerCase().includes(preset.toLowerCase());
+    n++
+  )
+    await row.click();
+  if (!(await row.innerText()).toLowerCase().includes(preset.toLowerCase()))
+    throw Error("Missing preset");
   await page.getByText("Adaptive resolution", { exact: false }).click();
   await page.getByText("Performance overlay", { exact: false }).click();
   await page.keyboard.press("Escape");
   await page.getByText("Quick Play", { exact: true }).click();
   await page.locator(".hud").waitFor();
   await page.keyboard.press("Enter");
+  if (preset !== "High")
+    await page
+      .locator("#stats")
+      .filter({
+        hasText: "LOD " + (baseline ? 0 : preset === "Potato" ? 2 : 1),
+      })
+      .waitFor();
   await page.waitForTimeout(1500);
   const res = await page.evaluate(async () => {
     const times = [],
@@ -59,17 +90,19 @@ try {
   });
   const report = {
     ...res,
+    preset,
+    baseline,
     browser: browser.version(),
     hardwareRequested: hardware,
     errors,
   };
   console.log(report);
   await page.screenshot({
-    path: hardware ? "benchmarks/hardware.jpg" : "benchmarks/play.jpg",
+    path: "benchmarks/" + (label === "browser" ? "play" : label) + ".jpg",
   });
   if (errors.length || !(res.meanFPS > 0)) throw Error("Failed benchmark");
   writeFileSync(
-    hardware ? "benchmarks/hardware.json" : "benchmarks/browser.json",
+    "benchmarks/" + label + ".json",
     JSON.stringify(report, null, 2),
   );
 } finally {

@@ -28,6 +28,9 @@ Single Player, Two Player, Training and AI vs AI are the core modes. Arcade clim
 ## Run locally
 Use Node 24 or 26 and npm. Run `npm ci`, then `npm run dev` and open the loopback link. For a production checkout run `npm run build` then `npm run preview`. Blender is only needed for editing. A WebGPU or WebGL 2 browser is required.
 
+## Graphics
+Choose a preset in Settings. Competitive reduces effects and geometry. Potato lowers the render resolution further. Match geometry adjusts to resolution and camera distance. Portraits and the motion viewer use the full mesh. Enable the performance overlay to see frame time and the current detail level from 0 (full) to 2 (lowest).
+
 ## Verify and deploy
 Run `node scripts/playcheck.mjs` for a full Three.js sampling pass. Run `npm test`, `node scripts/balance.mjs`, `npm run check`, `npm run build`, `node scripts/check.mjs --dist` and `npm run e2e`. Local browser tests use Chrome. CI installs Chromium through Playwright. [Pages workflow](.github/workflows/pages.yml) publishes only after verification on main. To roll back, revert the release commit through a reviewed change and let the same checks run. Build IDs change asset URLs, and new versions are applied from Extras or on reload. Use Extras to back up progress before changing browser or origin.
 

@@ -25,3 +25,8 @@ build(0, character=False, render=True)
 ```
 
 The mesh builder creates closed lofts and armor panels, assigns materials, packs the suit weave and exports glTF with EXT_meshopt_compression. Previews render with Cycles. These compressed sources are individually small enough to track directly in Git. Keep larger future high-resolution sculpts in LFS and keep them out of dist. The deployed player reads only the GLBs and previews.
+
+## Levels of detail
+The Blender export is the full-detail source. At runtime, src/rendering/lod.worker.ts uses Meshoptimizer to build two lighter triangle index buffers per complex primitive. They reuse the original positions, joint bindings, UVs and normals. Small details with fewer than 80 triangles keep their original indices. The worker targets 68% and 38% of the original triangles, with different error tolerances for skins and scenery. The cache keeps these levels with the original geometry. No lower-detail meshes need to be edited by hand or downloaded separately.
+
+Run `node scripts/playcheck.mjs` after regenerating a model. It checks index bounds, reductions on every asset and totals for both categories. Inspect silhouettes and possible seams at each preset. Keep `?fullmesh` on a preview URL for an original-geometry comparison.

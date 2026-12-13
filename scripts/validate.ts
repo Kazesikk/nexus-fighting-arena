@@ -1,4 +1,11 @@
-import { AnimationMixer, SkinnedMesh, Vector3, LoopOnce } from "three/webgpu";
+import { prepareLevels, selectLevel } from "../src/rendering/lod";
+import {
+  Mesh,
+  AnimationMixer,
+  SkinnedMesh,
+  Vector3,
+  LoopOnce,
+} from "three/webgpu";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 async function check() {
@@ -9,9 +16,31 @@ async function check() {
     clips = 0,
     samples = 0,
     garments = 0;
+  const triangles = { fighters: [0, 0, 0], stages: [0, 0, 0] };
   const v = new Vector3();
   for (const key of Object.keys(manifest)) {
     const g = await loader.loadAsync("/assets/" + key);
+    await prepareLevels(g.scene);
+    const totals = key.startsWith("f") ? triangles.fighters : triangles.stages;
+    const counts = [0, 0, 0];
+    for (let i = 0; i < 3; i++) {
+      selectLevel(g.scene, i);
+      g.scene.traverse((n) => {
+        if (!(n instanceof Mesh)) return;
+        const geom = n.geometry;
+        const a = geom.index;
+        const num = geom.getAttribute("position").count;
+        if (!a || !a.count || a.count % 3)
+          throw Error("Missing triangles " + key);
+        for (const v of a.array)
+          if (v >= num) throw Error("Invalid index " + key);
+        counts[i] += a.count / 3;
+      });
+      totals[i] += counts[i];
+    }
+    if (counts[0] <= counts[1] || counts[1] <= counts[2])
+      throw Error("LOD reduction failed " + key + " " + counts);
+    selectLevel(g.scene, 0);
     const meshes: SkinnedMesh[] = [];
     g.scene.traverse((n) => {
       if (n instanceof SkinnedMesh) meshes.push(n);
@@ -52,12 +81,17 @@ async function check() {
       if (!g.scene.children.length) throw Error(key);
     }
   }
+  for (const [category, totals] of Object.entries(triangles)) {
+    if (totals[1] > totals[0] * 0.8 || totals[2] > totals[0] * 0.55)
+      throw Error("Detail budget exceeded " + category);
+  }
   return {
     ok: true,
     fighters,
     stages,
     clips,
     garments,
+    triangles,
     samples,
     method:
       "GLTFLoader and MeshoptDecoder, three keyed times per clip with animated skin samples",

@@ -846,7 +846,7 @@ function loop(now: number) {
     const fps = (1000 * count) / (now - fpsTime),
       info = stage.renderer.info;
     stats.textContent = S.stats
-      ? `${fps.toFixed(1)} fps • ${(1000 / fps).toFixed(2)} ms • ${info.render.drawCalls} calls • ${info.render.triangles} tris • ${info.memory.geometries} geometry • ${(info.memory.total / 1048576).toFixed(1)} MB`
+      ? `${fps.toFixed(1)} fps • ${(1000 / fps).toFixed(2)} ms • ${info.render.drawCalls} calls • ${info.render.triangles} tris • LOD ${stage.detail} • ${info.memory.geometries} geometry • ${(info.memory.total / 1048576).toFixed(1)} MB`
       : "";
     if (S.auto && S.quality !== 5 && fpsTime && state === "fight") {
       const scale = Math.min(
@@ -890,7 +890,17 @@ async function boot() {
       const data = await (
         await fetch("./version.json", { cache: "no-store" })
       ).json();
-      if (data.stamp !== __BUILD__) update = data.version;
+      if (
+        data.stamp !== __BUILD__ &&
+        typeof data.version === "string" &&
+        data.version !== update
+      ) {
+        update = data.version;
+        if (state === "menu") {
+          const footer = screen.querySelector("footer small");
+          if (footer) footer.textContent = "Update available • Extras";
+        }
+      }
     } catch {}
   }, 90000);
 }
@@ -1328,7 +1338,7 @@ function extras() {
       (update
         ? btn("Apply update " + esc(update), () => location.reload(), "row")
         : "") +
-      "<h3>Credits</h3><p>Original modeling and animation in Blender. Engine built with Three.js and TypeScript. Music and effects synthesized with Web Audio. Type by Barlow and Space Grotesk.</p><h3>Update history</h3><p>0.4.1 • Simultaneous hits and fairer CPU matches.</p><p>0.4 • Expanded roster and arenas, alternate armor sets and movement library.</p><p>0.3 • Fourteen match formats, campaign paths and brackets.</p><p>0.2 • Eight fighters and six arenas.</p><p>0.1 • The first duel. Kaizen and Ember meet in Neon District.</p>" +
+      "<h3>Credits</h3><p>Original modeling and animation in Blender. Engine built with Three.js and TypeScript. Music and effects synthesized with Web Audio. Type by Barlow and Space Grotesk.</p><h3>Update history</h3><p>0.5 • Adaptive mesh detail for fighters and arenas.</p><p>0.4.1 • Simultaneous hits and fairer CPU matches.</p><p>0.4 • Expanded roster and arenas, alternate armor sets and movement library.</p><p>0.3 • Fourteen match formats, campaign paths and brackets.</p><p>0.2 • Eight fighters and six arenas.</p><p>0.1 • The first duel. Kaizen and Ember meet in Neon District.</p>" +
       btn("Return", home) +
       "</div></div>" +
       foot("Local data • IndexedDB"),

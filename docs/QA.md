@@ -1,0 +1,4 @@
+# Test guide
+Run the automated commands listed in README. Local benchmark runs target a Vite server on port 5187 or APP_URL. Run `node scripts/benchmark.mjs` to collect frame intervals and the reported graphics backend in a Quick Play match. Chrome software rendering and display synchronization affect these results. The 240 FPS goal requires a hardware test.
+
+For manual QA, select each fighter on both sides, change colors, swap sides by jumping, interrupt attacks, parry and test both boundaries. Disconnect each controller and verify pause. Compare guard depletion, regenerative training and timer wins. Check profile persistence after browser restart. Verify a new release on a separate origin before applying an update with a backed-up save. Keep an existing session open to check mid-match behavior. Record the browser, hardware, resolution, refresh rate and backend with performance reports.

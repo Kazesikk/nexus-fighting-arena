@@ -1,0 +1,164 @@
+import {roster} from '../content'
+export const enum K{Left=1,Right=2,Jump=4,Down=8,Light=16,Medium=32,Heavy=64,Guard=128,Art=256,Super=512,Ult=1024,Dash=2048,Tag=4096}
+export type Rules={mode:string,level:number,time:number,wins:number,regen:number,power:number,bot:number}
+export type Event={type:string,side:number,x:number,y:number,n:number}
+export const rules:Rules={mode:'Single Player',level:2,time:90,wins:2,regen:1,power:1,bot:0}
+const profiles=[
+ // startup, active, recovery, damage, reach, push, cost, cooldown, launch
+ [5,4,10,5,1.17,.09,0,0,0],[9,4,14,8,1.32,.19,0,0,0],[14,6,20,13,1.55,.42,0,0,3],
+ [12,7,18,11,3.8,.47,0,110,0],[10,6,19,12,1.5,.18,0,95,5],[8,9,16,10,1.61,.3,0,85,0],[8,6,17,9,1.58,.29,0,70,2],[16,8,21,15,2.44,.32,0,155,4],[10,5,15,10,1.42,.51,0,88,0],
+ [16,8,24,20,4.7,.67,40,120,1],[14,8,18,19,1.9,.26,40,90,6],[20,6,19,22,2.68,.64,40,140,4],
+ [26,10,22,34,4.3,.73,100,150,5],[24,9,19,39,2.32,.89,100,150,7]]
+export const attacks=roster.map((r,i)=>profiles.map(([start,active,end,damage,range,push,cost,cd,launch],j)=>({
+ clip:['jab','cross','kick'][j]??'art'+(j-3),start,active,end,damage:damage*r[7],range:range*(j<=2?1:.92+((i*3+j)%5)*.043),push,cost,cd:Math.floor(cd/r[6]),launch,
+ low:j===6||j===11,advance:j===5||j===10||j===12?.097:0
+})))
+export const clamp=(n:number,a=0,b=100)=>Math.min(b,Math.max(a,n))
+export class Body{
+ x:number; y=0; vy=0; px:number;py=0;dir:number; hp=100; stamina=100; guard=100; energy=25; combo=0; chain=0; best=0;damage=0;hits=0;blocks=0;perfect=0
+ clip='idle';frame=0; attack=-1;age=0;landed=false;stun=0;dash=0;invuln=0;double=false;airdash=false;hold=0;last=0;buffer=0;ttl=0;cd=Array(14).fill(0) as number[]
+ brain=0;wait=0; history:string[]=[];tagCD=0;reserve=100;reserveId:number; assist=0; taps=[-100,-100]; moves=0;low=false
+ constructor(public id:number,public side:number,partner?:number){this.x=this.px=side?1.44:-1.44;this.dir=side?-1:1;this.reserveId=partner??id}
+ pose(name:string,reset=false){if(this.clip!==name||reset)this.frame=0;this.clip=name}
+}
+export class Match{
+ p:Body[];t=0;remaining:number;freeze=0;cinema=0;events:Event[]=[];winner=-1;seed=104729
+ constructor(ids:number[],public opt:Rules){this.p=[new Body(ids[0],0,ids[2]),new Body(ids[1],1,ids[3])];this.remaining=opt.time*60}
+ rand(){this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;return this.seed/4294967296}
+ emit(type:string,b:Body,n=0){this.events.push({type,side:b.side,x:b.x,y:b.y+1.26,n})}
+ cpu(b:Body,o:Body){
+  const level=this.opt.level
+  if(--b.wait>0)return b.brain
+  b.wait=9+(6-level)*4+Math.floor(this.rand()*7)
+  const d=Math.abs(b.x-o.x),f=b.dir>0?K.Right:K.Left,away=f===K.Left?K.Right:K.Left
+  const r=this.rand(),style=b.id%7
+  if(r<.055*(6-level))return b.brain=0
+  if(b.hp<32&&b.reserve>52&&!b.tagCD&&this.opt.mode==='Tag Team')return b.brain=K.Tag
+  if(d<2.1&&o.attack>=0&&b.guard>18&&this.rand()<.23+level*.079+(style===2?.12:0))return b.brain=K.Guard|(o.low?K.Down:0)
+  if(d<3.6&&b.energy>=100&&r>.34)return b.brain=K.Ult
+  if(b.energy>=40&&r>.69&&d<4)return b.brain=K.Super
+  if(!b.cd[3]&&d>1.3&&d<3.77&&r<(style===1?.79:.47))return b.brain=K.Art
+  if(d>1.15)return b.brain=f|(d>2.2&&r>.53?K.Dash:r<.19?K.Jump:0)
+  if(r<.16)return b.brain=away|(style===3?K.Dash:K.Guard)
+  if(b.combo&&level>2)return b.brain=b.combo===1?K.Medium:K.Heavy
+  return b.brain=[K.Light,K.Medium,K.Heavy,K.Art|f,K.Art|K.Down,K.Light,K.Heavy][Math.floor(this.rand()*7)]
+ }
+ step(input:number[]){
+  this.events.length=0
+  if(this.winner>=0)return
+  if(this.freeze>0){this.freeze--;for(const b of this.p){b.buffer|=input[b.side]&~b.last;b.ttl=8}return}
+  this.t++;if(this.cinema)this.cinema--
+  const training=this.opt.mode==='Training'
+  const [a,b]=this.p
+  for(const p of this.p){
+   const o=this.p[1-p.side]
+   let mask=input[p.side]
+   if(this.opt.mode==='AI vs AI'||(p.side&&!['Two Player','Tournament'].includes(this.opt.mode))){
+    mask=training&&this.opt.bot<3?[0,K.Guard,K.Jump|K.Light][this.opt.bot]:this.cpu(p,o)
+   }
+   this.update(p,o,mask)
+  }
+  if(Math.abs(a.x-b.x)<.65&&Math.abs(a.y-b.y)<.94){
+   const mid=clamp((a.x+b.x)*.5,-5.22,5.22),side=a.x>b.x?1:-1
+   a.x=mid+side*.325;b.x=mid-side*.325
+  }
+  this.strike(a,b);this.strike(b,a)
+  if(training){for(const p of this.p){p.energy=p.guard=p.stamina=100;p.cd.fill(0);if(p.hp<=0||(!p.stun&&!this.p[1-p.side].chain))p.hp=100}return}
+  if(this.opt.mode==='Tag Team')for(const p of this.p)if(p.hp<=0&&p.reserve>0)this.switch(p)
+  if(--this.remaining<=0||!a.hp||!b.hp){
+    const val=(p:Body)=>p.hp+(this.opt.mode==='Tag Team'?p.reserve:0)
+    this.winner=val(a)===val(b)?2:val(a)>val(b)?0:1
+    for(const p of this.p){p.y=0;p.pose(this.winner===p.side?'win':'down');p.attack=-1}
+    this.emit('end',a)
+  }
+ }
+ switch(p:Body){
+   ;[p.id,p.reserveId]=[p.reserveId,p.id];[p.hp,p.reserve]=[p.reserve,p.hp];p.stun=0;p.invuln=26;p.tagCD=240;p.cd.fill(0);p.attack=-1;p.pose('enter');this.emit('tag',p)
+ }
+ update(p:Body,o:Body,m:number){
+  const style=roster[p.id],f=p.dir>0?K.Right:K.Left,back=f===K.Left?K.Right:K.Left
+  const dx=Number(!!(m&K.Right))-Number(!!(m&K.Left))
+  let edge=m&~p.last;p.last=m
+  for(let i=0;i<2;i++)if(edge&(1<<i)){if(this.t-p.taps[i]<14)edge|=K.Dash;p.taps[i]=this.t}
+  if(edge){p.history.unshift(edge.toString());p.history.length=Math.min(7,p.history.length)}
+  if(edge&(K.Light|K.Medium|K.Heavy|K.Art|K.Super|K.Ult|K.Dash|K.Jump|K.Tag)){p.buffer=m|edge;p.ttl=8}
+  if(--p.ttl<0)p.buffer=0
+  p.px=p.x;p.py=p.y;p.frame++
+  if(p.chain&&!--p.chain)p.combo=0
+  if(p.tagCD)p.tagCD--
+  if(p.invuln)p.invuln--
+  p.cd.forEach((v,j)=>{if(v)p.cd[j]--})
+  p.stamina=clamp(p.stamina+(p.id===6?.64:.32)*this.opt.regen)
+  p.energy=clamp(p.energy+.047*this.opt.regen)
+  if(!p.hold)p.guard=clamp(p.guard+.23*this.opt.regen)
+  p.vy-=.36;p.y=Math.max(0,p.y+p.vy/60)
+  if(p.y===0){p.vy=0;p.double=false;p.airdash=false}
+  if(p.stun){
+    p.stun--
+    if((m&K.Guard)&&(edge&K.Heavy)&&p.energy>=40){p.stun=0;p.energy-=40;p.invuln=24;o.stun=19;o.attack=-1;o.pose('hit');o.combo=0;p.buffer=0;this.emit('break',p)}
+    else return
+  }
+  if(p.dash){p.x=clamp(p.x+Math.sign(p.dash)*.127,-5.55,5.55);p.dash-=Math.sign(p.dash);return}
+  if(p.attack>=0){
+    const move=attacks[p.id][p.attack];p.age++
+    if(p.age<move.start)p.x=clamp(p.x+p.dir*move.advance,-5.55,5.55)
+    const cancel=p.landed&&p.age>=move.start+2&&p.attack<3&&(p.buffer&(K.Art|K.Super|K.Ult|(p.attack<2?K.Heavy:0)|(p.attack===0?K.Medium:0)))
+    if(!cancel&&p.age<move.start+move.active+move.end)return
+    p.attack=-1
+  }
+  p.dir=o.x>=p.x?1:-1
+  const q=p.buffer
+  p.hold=(m&K.Guard)&&!p.y?p.hold+1:0
+  if(p.hold){
+    const shield=(m&K.Art)&&p.energy>.3
+    if(shield)p.energy-=.25
+    p.pose(shield?'shield':m&K.Down?'low':'block')
+    p.buffer=0;return
+  }
+  if(q&K.Tag&&this.opt.mode==='Tag Team'&&!p.tagCD&&p.reserve>0){this.switch(p);p.buffer=0;return}
+  if(q&K.Jump&&(!p.y||(!p.double&&[0,4,6].includes(p.id)))){
+   p.double=!!p.y;p.vy=p.double?5.75:7.3;p.y+=.01;p.pose('jump',true);p.buffer=0;p.moves++
+  }else if(q&K.Dash&&p.stamina>=18&&!p.airdash){
+   p.dash=(dx||p.dir)*9;p.stamina-=18;p.buffer=0;p.airdash=!!p.y;p.moves++
+   if(p.id===0)p.energy=clamp(p.energy+5)
+   if(p.dash*p.dir<0){p.invuln=p.id===4?12:7;p.pose('evade',true)}else p.pose('dash',true)
+   return
+  }
+  let j=q&K.Ult?12+Number(!!(q&K.Down)):q&K.Super?9+(q&K.Down?2:q&f?1:0):q&K.Art?3+(q&K.Light?5:p.y?4:q&K.Down?3:q&back?2:q&f?1:0):q&K.Heavy?2:q&K.Medium?1:q&K.Light?0:-1
+  if(j>=0){
+    const a=attacks[p.id][j]
+    if(!p.cd[j]&&p.energy>=a.cost){
+     p.energy-=a.cost;p.cd[j]=a.cd;p.buffer=0;p.attack=j;p.age=0;p.landed=false;p.low=a.low||!!(m&K.Down)&&j<3
+     p.pose(a.clip,true);this.emit('start',p,j)
+     if(j>=12)this.cinema=42
+     return
+    }
+  }
+  if(!p.y&&m&K.Down){p.pose('duck');return}
+  p.x=clamp(p.x+dx*.059*style[6],-5.55,5.55)
+  p.pose(p.y?'jump':dx?'walk':'idle')
+ }
+ strike(p:Body,o:Body){
+   if(p.attack<0||p.landed||o.invuln)return
+   const j=p.attack,a=attacks[p.id][j]
+   if(p.age<a.start||p.age>=a.start+a.active||Math.abs(p.x-o.x)>a.range||Math.abs(p.y-o.y)>(a.launch>3?1.9:1.04)||(o.x-p.x)*p.dir<-.1)return
+   if(o.clip==='duck'&&j===0&&!p.low)return
+   p.landed=true
+   const guarding=o.hold&&(!p.low||['shield','low'].includes(o.clip))
+   if(guarding){
+    o.blocks++
+    if(o.hold<=5){o.perfect++;o.energy=clamp(o.energy+(o.id===7?23:12));p.stun=22;p.attack=-1;p.pose('hit');this.emit('parry',o);this.freeze=4;return}
+    const shield=o.clip==='shield'
+    o.guard=clamp(o.guard-a.damage*(shield?.34:o.id===3?1.03:1.74))
+    if(o.guard>0){if(j>=3&&!shield)o.hp=Math.max(1,o.hp-a.damage*.08);this.emit('block',o);return}
+    this.emit('break',o)
+   }
+   let dmg=a.damage*this.opt.power*(p.id===1&&p.hp<50?1.18:1)*Math.max(.55,1-p.combo*.07)/roster[o.id][8]
+   o.hp=clamp(o.hp-dmg);p.damage+=dmg;p.hits++;p.combo++;p.best=Math.max(p.best,p.combo);p.chain=39
+   o.stun=guarding?44:j===0?14:j===1?18:p.id===2&&j>=3?30:22;o.attack=-1;o.dash=0;o.hold=0;o.buffer=0;o.pose('hit',true)
+   o.x=clamp(o.x+p.dir*(p.id===5&&j===2?-.23:a.push),-5.55,5.55)
+   o.vy=a.launch;o.energy=clamp(o.energy+dmg*.72);p.energy=clamp(p.energy+(j<9?dmg*1.14:0))
+   this.freeze=j>=9?7:j>=2?4:2;this.emit('hit',o,j)
+ }
+}
+

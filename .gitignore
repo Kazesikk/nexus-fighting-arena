@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.blend[0-9]*
+test-results/
+playwright-report/
+*.log
+.env*
+.DS_Store
+__pycache__/
+.tmp/

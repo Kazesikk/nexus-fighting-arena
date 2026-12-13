@@ -5,7 +5,7 @@ def arena(i):
     ink=mat("Bedrock","15172b",.45)
     deck=mat("Deck","35354a",.51,.31)
     alloy=mat("Rails","696686",.54)
-    warm,cool=[("ff473a","50d4ff"),("ffa637","ffd2a0"),("33cfff","8880ff"),("f0307e","ffcfa4"),("9155ff","5dfff9"),("9fc9ff","fc7a32")][i]
+    warm,cool=[("ff473a","50d4ff"),("ffa637","ffd2a0"),("33cfff","8880ff"),("f0307e","ffcfa4"),("9155ff","5dfff9"),("9fc9ff","fc7a32")][i] if i<6 else (venues[i-6][2],['aaf4ff','ffedba','f1deff'][i%3])
     a=mat("Neon",warm,.17,.24,2.1)
     c=mat("Halo",cool,.05,.27,1.35)
     distant=mat("Distant","312243",0,.81)
@@ -31,6 +31,9 @@ def arena(i):
     ring(a,0,0,.004,1.39,.013,80,False,4)
     for x in [-5.55,5.55]:
         for j in range(4):block(a,x,.2*j-.3,.007,.08,.105,.006)
+    if i>=6:
+        landmarks(i,block,ring,rng)
+        return
     if i==0:
         for j in range(-10,11):
             block(deck,j,2.63,.24,.084,.14,.53)

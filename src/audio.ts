@@ -18,7 +18,7 @@ function sequence(){
  if(!ac||ac.state!=='running')return
  if(next<ac.currentTime-.3)next=ac.currentTime
  while(next<ac.currentTime+.12){
-   const b=beat++,t=Math.max(0,next-ac.currentTime),base=[55,49,61.74,46.25,65.41,41.2,51.9][theme+1]??55
+   const b=beat++,t=Math.max(0,next-ac.currentTime),base=[55,49,61.74,46.25,65.41,41.2,51.9][(theme+1)%7]*Math.pow(2,Math.floor((theme+1)/7)/12)
    const root=base*[1,1,.7937,.891,1,1,1.189,.891][(b>>4)%8]
    const s=S.music
    if(b%4===0)tone(133,29,.26,.56,'sine',s,t)
@@ -30,7 +30,7 @@ function sequence(){
     tone(f,f*1.003,.39,.069,'triangle',s,t)
     tone(f*2,f*2.002,.35,.035,'sine',s,t+.125)
    }
-   next+=theme<0?.153:.128-(theme%4)*.004
+   next+=theme<0?.153:.132-(theme%10)*.0027
  }
 }
 export function speak(line:string,voice=false,id=0){

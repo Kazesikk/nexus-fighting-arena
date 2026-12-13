@@ -1,4 +1,5 @@
 import newcomers from './champions.json'
+import venues from './venues.json'
 import release from './release.json'
 export type Fighter=[string,string,string,string,string,string,number,number,number,string]
 export const factions=['Elemental Guardians','Cybernetic Division','Shadow Realm','Cosmic Order','Ancient Champions','Rift Legends']
@@ -16,14 +17,17 @@ export const roster:Fighter[]=[
  String(name),String(style),factions[+faction],'#'+light,String(bio),traits[i%8],+speed,+power,+defense,String(element)
  ])
 ]
-export const stages=[
+export const stages:[string,string,string,string,string][]= [
  ['Neon District','The last train cuts through the skyline at sundown.','#ff4226','#2b1d58','#080c24'],
  ['Ancient Sanctuary','A solar gate waits above the old mountain pass.','#ff9a32','#853946','#270e33'],
  ['Arctic Caverns','Ice spires glow under a polar sky.','#39cbff','#1a506d','#061331'],
  ['Moonlight Palace','Lanterns hang over a silent pagoda.','#f85699','#483158','#120c29'],
  ['The Rift','Broken fragments orbit an eclipsed sun.','#8a61ff','#251449','#04071b'],
- ['Orbital Station','The last observation deck above the planet.','#4c8ddf','#172b52','#050613']
-] as const
+ ['Orbital Station','The last observation deck above the planet.','#4c8ddf','#172b52','#050613'],
+ ...venues.slice(0,release.arenas-6).map(([name,desc,warm,mid,top]):[string,string,string,string,string]=>[name,desc,'#'+warm,'#'+mid,'#'+top])
+]
+export const regions=['Future','Ancient','Natural','Cosmic']
+export const region=(i:number)=>i<6?[0,1,2,1,3,0][i]:i<14?0:i<22?1:i<31?2:3
 export const modes=[
  ['Single Player','Choose a rival and duel the CPU.'],
  ['Two Player','Local versus on keyboard or controllers.'],

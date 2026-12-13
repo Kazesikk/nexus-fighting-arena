@@ -5,7 +5,7 @@ import {Stage} from './rendering/scene'
 import {audio,track,sound,speak} from './audio'
 import {Controls,short,clear} from './input'
 import {persist,restore,save,settings as S,apply} from './settings'
-import {factions,caps,commands,costumes,defaults,difficulty,file,modes,paint,presets,roster,stages,artNames,motions} from './content'
+import {region,regions,factions,caps,commands,costumes,defaults,difficulty,file,modes,paint,presets,roster,stages,artNames,motions} from './content'
 import {Match,rules,attacks,type Rules} from './combat/match'
 import {icon,logo} from './ui/icons'
 import {btn,esc,foot,fx,heading,major,navigate,open,screen,select} from './ui/dom'
@@ -73,10 +73,15 @@ function pick(side:number,page=Math.floor(picks[side]/8),group=-1){
  open('select',()=>`<div class="pick"><div class="name">${label('Select • '+name)}<h1>${r[0]}</h1><p>${r[1]} &nbsp; / &nbsp; ${r[2]}</p><p>${r[5]}</p></div><div class="name">${label(opt.mode)}<h2>${roster[picks[0]][0]} &nbsp; vs &nbsp; ${roster[picks[1]][0]}</h2></div></div>
  <div class="roster">${btn('‹',()=>pick(side,cycle(page-1,pages),group),'circle','Previous roster page')}${slotsOnPage.map(i=>btn(thumb(i)+'<span>'+roster[i][0]+'</span>',()=>show(i),'tile '+(picks[side]===i?'chosen':''))).join('')}${btn('›',()=>pick(side,cycle(page+1,pages),group),'circle','Next roster page')}${major('Lock in',go)}</div><div class="picker-tools">${btn(group===-1?'All factions':factions[group],filter)}${btn('Random',()=>show(pool[Math.floor(Math.random()*pool.length)]))}<small>${page+1} / ${pages}</small></div>`+foot('Choose '+name),()=>side?pick(side-1):setup(),slotsOnPage.length+2)
 }
-function arena(){
+function arena(page=Math.floor(idx/6),group=-1){
  state='arena'
+ const pool=stages.map((_,i)=>i).filter(i=>group<0||region(i)===group)
+ const pages=Math.ceil(pool.length/6)
+ const list=pool.slice(page*6,(page+1)*6)
+ const preview=(i:number)=>{idx=i;arena(Math.floor(pool.indexOf(i)/6),group)}
+ const filter=()=>arena(0,(group+2)%(regions.length+1)-1)
  void stage.set('preview',idx,[]).catch(fail)
- open('select',()=>'<div class="pick"><div>'+heading('Choose arena',stages[idx][0])+'<p>'+stages[idx][1]+'</p></div>'+major('Fight',start)+'</div><div class="roster">'+stages.map((s,i)=>btn('<img src="'+file('a'+i+'.png')+'"><span>'+s[0]+'</span>',()=>{idx=i;arena()},'tile stage '+(idx===i?'chosen':''))).join('')+'</div>'+foot('Arena select'),()=>pick(opt.mode==='Tag Team'?3:run.path?0:1))
+ open('select',()=>'<div class="pick"><div>'+heading('Choose arena',stages[idx][0])+'<p>'+stages[idx][1]+'</p></div>'+major('Fight',start)+'</div><div class="roster">'+btn('‹',()=>arena(cycle(page-1,pages),group),'circle','Previous stages')+list.map(i=>btn('<img src="'+file('a'+i+'.png')+'"><span>'+stages[i][0]+'</span>',()=>preview(i),'tile stage '+(idx===i?'chosen':''))).join('')+btn('›',()=>arena(cycle(page+1,pages),group),'circle','Next stages')+'</div><div class="picker-tools">'+btn(group===-1?'All regions':regions[group],filter)+btn('Random',()=>preview(pool[Math.floor(Math.random()*pool.length)]))+'<small>'+(page+1)+' / '+pages+'</small></div>'+foot('Arena select'),()=>pick(opt.mode==='Tag Team'?3:run.path?0:1))
 }
 function prologue(){
  state='story'
@@ -264,6 +269,6 @@ function extras(){
  state='extras'
  const download=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(save)],{type:'application/json'}));a.download='nexus-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
  const upload=()=>{const f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=async()=>{try{const data=JSON.parse(await f.files![0].text());if(confirm('Replace local progress with this save?')){apply(data);persist();location.reload()}}catch{alert('Invalid NEXUS save')}};f.click()}
- open('panel',()=>'<div class="sheet">'+heading('Nexus • '+__VERSION__,'Extras')+'<div class="stack">'+btn('How to play',()=>moves(extras),'row')+btn('Export save',download,'row')+btn('Import save',upload,'row')+(update?btn('Apply update '+esc(update),()=>location.reload(),'row'):'')+'<h3>Credits</h3><p>Original modeling and animation in Blender. Engine built with Three.js and TypeScript. Music and effects synthesized with Web Audio. Type by Barlow and Space Grotesk.</p><h3>Update history</h3><p>0.3 • Fourteen match formats, campaign paths and brackets.</p><p>0.2 • Eight fighters and six arenas.</p><p>0.1 • The first duel. Kaizen and Ember meet in Neon District.</p>'+btn('Return',home)+'</div></div>'+foot('Local data • IndexedDB'),home)
+ open('panel',()=>'<div class="sheet">'+heading('Nexus • '+__VERSION__,'Extras')+'<div class="stack">'+btn('How to play',()=>moves(extras),'row')+btn('Export save',download,'row')+btn('Import save',upload,'row')+(update?btn('Apply update '+esc(update),()=>location.reload(),'row'):'')+'<h3>Credits</h3><p>Original modeling and animation in Blender. Engine built with Three.js and TypeScript. Music and effects synthesized with Web Audio. Type by Barlow and Space Grotesk.</p><h3>Update history</h3><p>0.4 • Expanded roster and arenas, alternate armor sets and movement library.</p><p>0.3 • Fourteen match formats, campaign paths and brackets.</p><p>0.2 • Eight fighters and six arenas.</p><p>0.1 • The first duel. Kaizen and Ember meet in Neon District.</p>'+btn('Return',home)+'</div></div>'+foot('Local data • IndexedDB'),home)
 }
 void boot().catch(fail)

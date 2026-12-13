@@ -105,7 +105,7 @@ export class Stage{
   if(n!==this.token)return
   this.mode=mode;this.idx=idx;this.target=0
   this.arena?.removeFromParent()
-  this.arena=arena?.scene;this.orbit=this.arena?.getObjectByName('Orbit')
+  this.arena=arena?.scene;this.orbit=this.arena?.getObjectByName('Orbit')??this.arena?.getObjectByName('Transit')??this.arena?.getObjectByName('Dial')
   if(this.arena)this.scene.add(this.arena)
   this.actors.forEach(a=>a.dispose())
   this.actors=players.map((g,i)=>new Actor(ids[i],g!,!!i&&ids[0]===ids[1]))
@@ -183,7 +183,7 @@ export class Stage{
   if(skyKey!==this.skyKey){
     this.sky?.dispose();this.scene.background=this.sky=backdrop(this.idx,menu,a);this.skyKey=skyKey
   }
-  if(this.orbit){if(!this.idx)this.orbit.position.x=tm*1.9%26-13;else this.orbit.rotation.z=tm*.15}
+  if(this.orbit){if(this.orbit.name==='Transit')this.orbit.position.x=tm*4%42-26;else if(!this.idx)this.orbit.position.x=tm*1.9%26-13;else this.orbit.rotation.z=tm*(this.idx===36?-.28:.15)}
   this.shake*=Math.exp(-dt*17);this.flash.intensity*=Math.exp(-dt*18)
   const movement=S.reduce?0:S.shake/100*this.shake*(Math.random()-.5)
   this.particles(dt,menu,match)

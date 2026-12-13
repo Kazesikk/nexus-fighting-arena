@@ -117,6 +117,7 @@ module('fighters')
 module('regalia')
 module('choreography')
 module('motion')
+module('sets')
 module('stages')
 def build(index,character=True,render=False):
     global key,scene,mats,groups,verts,faces,indices

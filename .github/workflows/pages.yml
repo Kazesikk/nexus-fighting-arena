@@ -21,6 +21,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: node scripts/balance.mjs
       - run: npm run check
       - run: npm run build
       - run: node scripts/check.mjs --dist

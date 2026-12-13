@@ -60,10 +60,10 @@ export const attacks = roster.map((r, i) =>
   profiles.map(
     ([start, active, end, damage, range, push, cost, cd, launch], j) => ({
       clip: ["jab", "cross", "kick"][j] ?? "art" + (j - 3),
-      start,
+      start: Math.max(4, Math.round(start * (1.0 - (r[6] - 1) * 0.52))),
       active,
-      end,
-      damage: damage * r[7],
+      end: Math.max(6, Math.round(end * (1.0 - (r[6] - 1) * 0.5))),
+      damage: damage * (1 + (r[7] - 1) * 0.55),
       range: range * (j <= 2 ? 1 : 0.92 + ((i * 3 + j) % 5) * 0.043),
       push,
       cost,
@@ -141,17 +141,37 @@ export class Match {
   cinema = 0;
   events: Event[] = [];
   winner = -1;
-  seed = 104729;
+  private streams = [0, 0];
+  private masks = [0, 0];
+  private controlled(side: number) {
+    return (
+      this.opt.mode === "AI vs AI" ||
+      (side === 1 &&
+        this.opt.mode !== "Two Player" &&
+        this.opt.mode !== "Tournament")
+    );
+  }
   constructor(
     ids: number[],
     public opt: Rules,
+    public seed = 104729,
   ) {
     this.p = [new Body(ids[0], 0, ids[2]), new Body(ids[1], 1, ids[3])];
     this.remaining = opt.time * 60;
+    // Give each fighter a reproducible stream independent of left/right order.
+    for (const p of this.p) {
+      const other = this.p[1 - p.side];
+      this.streams[p.side] =
+        Math.imul(seed + 31 * opt.level + 1, 0x9e3779b1) ^
+        Math.imul(1 + p.id, 0x85ebca6b) ^
+        Math.imul(1 + other.id, 0xc2b2ae35) ^
+        (p.id === other.id ? p.side : 0);
+    }
   }
-  rand() {
-    this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
-    return this.seed / 4294967296;
+  rand(side: number) {
+    this.streams[side] =
+      (Math.imul(this.streams[side], 1664525) + 1013904223) >>> 0;
+    return this.streams[side] / 4294967296;
   }
   emit(type: string, b: Body, n = 0) {
     this.events.push({ type, side: b.side, x: b.x, y: b.y + 1.26, n });
@@ -159,11 +179,11 @@ export class Match {
   cpu(b: Body, o: Body) {
     const level = this.opt.level;
     if (--b.wait > 0) return b.brain;
-    b.wait = 9 + (6 - level) * 4 + Math.floor(this.rand() * 7);
+    b.wait = 9 + (6 - level) * 4 + Math.floor(this.rand(b.side) * 7);
     const d = Math.abs(b.x - o.x),
       f = b.dir > 0 ? K.Right : K.Left,
       away = f === K.Left ? K.Right : K.Left;
-    const r = this.rand(),
+    const r = this.rand(b.side),
       style = b.id % 7;
     if (r < 0.055 * (6 - level)) return (b.brain = 0);
     if (b.hp < 32 && b.reserve > 52 && !b.tagCD && this.opt.mode === "Tag Team")
@@ -172,7 +192,7 @@ export class Match {
       d < 2.1 &&
       o.attack >= 0 &&
       b.guard > 18 &&
-      this.rand() < 0.23 + level * 0.079 + (style === 2 ? 0.12 : 0)
+      this.rand(b.side) < 0.23 + level * 0.079 + (style === 2 ? 0.12 : 0)
     )
       return (b.brain = K.Guard | (o.low ? K.Down : 0));
     if (d < 3.6 && b.energy >= 100 && r > 0.34) return (b.brain = K.Ult);
@@ -193,7 +213,7 @@ export class Match {
       K.Art | K.Down,
       K.Light,
       K.Heavy,
-    ][Math.floor(this.rand() * 7)]);
+    ][Math.floor(this.rand(b.side) * 7)]);
   }
   step(input: number[]) {
     this.events.length = 0;
@@ -201,6 +221,7 @@ export class Match {
     if (this.freeze > 0) {
       this.freeze--;
       for (const b of this.p) {
+        if (this.controlled(b.side)) continue;
         b.buffer |= input[b.side] & ~b.last;
         b.ttl = 8;
       }
@@ -213,25 +234,31 @@ export class Match {
     for (const p of this.p) {
       const o = this.p[1 - p.side];
       let mask = input[p.side];
-      if (
-        this.opt.mode === "AI vs AI" ||
-        (p.side && !["Two Player", "Tournament"].includes(this.opt.mode))
-      ) {
+      if (this.controlled(p.side)) {
         mask =
           training && this.opt.bot < 3
             ? [0, K.Guard, K.Jump | K.Light][this.opt.bot]
             : this.cpu(p, o);
       }
-      this.update(p, o, mask);
+      this.masks[p.side] = mask;
     }
-    if (Math.abs(a.x - b.x) < 0.65 && Math.abs(a.y - b.y) < 0.94) {
-      const mid = clamp((a.x + b.x) * 0.5, -5.22, 5.22),
-        side = a.x > b.x ? 1 : -1;
-      a.x = mid + side * 0.325;
-      b.x = mid - side * 0.325;
+    // Read a common pre-step snapshot for facing, input decisions and simultaneous contact.
+    const ax = a.x,
+      bx = b.x;
+    this.update(a, b, this.masks[0], bx);
+    this.update(b, a, this.masks[1], ax);
+    if (Math.abs(a.x - b.x) < 0.8 && Math.abs(a.y - b.y) < 0.94) {
+      const mid = clamp((a.x + b.x) * 0.5, -5.15, 5.15),
+        side = a.x === b.x ? (ax > bx ? 1 : -1) : a.x > b.x ? 1 : -1;
+      a.x = mid + side * 0.4;
+      b.x = mid - side * 0.4;
     }
-    this.strike(a, b);
-    this.strike(b, a);
+    const left = this.connects(a, b),
+      right = this.connects(b, a);
+    const j = b.attack,
+      healthB = b.hp;
+    if (left) this.strike(a, b, a.attack, a.hp);
+    if (right) this.strike(b, a, j, healthB);
     if (training) {
       for (const p of this.p) {
         p.energy = p.guard = p.stamina = 100;
@@ -265,7 +292,7 @@ export class Match {
     p.pose("enter");
     this.emit("tag", p);
   }
-  update(p: Body, o: Body, m: number) {
+  update(p: Body, o: Body, m: number, opponentX = o.x) {
     const style = roster[p.id],
       f = p.dir > 0 ? K.Right : K.Left,
       back = f === K.Left ? K.Right : K.Left;
@@ -355,7 +382,7 @@ export class Match {
       if (!cancel && p.age < move.start + move.active + move.end) return;
       p.attack = -1;
     }
-    p.dir = o.x >= p.x ? 1 : -1;
+    if (opponentX !== p.x) p.dir = opponentX > p.x ? 1 : -1;
     const q = p.buffer;
     p.hold = m & K.Guard && !p.y ? p.hold + 1 : 0;
     if (p.hold) {
@@ -461,7 +488,7 @@ export class Match {
     else if (p.clip !== "land" || p.frame > 9 || dx)
       p.pose(dx ? (dx === p.dir ? "walk" : "reverse") : "idle");
   }
-  strike(p: Body, o: Body) {
+  connects(p: Body, o: Body) {
     if (p.attack < 0 || p.landed || o.invuln) return;
     const j = p.attack,
       a = attacks[p.id][j];
@@ -474,6 +501,10 @@ export class Match {
     )
       return;
     if (o.clip === "duck" && j === 0 && !p.low) return;
+    return true;
+  }
+  strike(p: Body, o: Body, j: number, attackerHP: number) {
+    const a = attacks[p.id][j];
     p.landed = true;
     const guarding = o.hold && (!p.low || ["shield", "low"].includes(o.clip));
     if (guarding) {
@@ -503,9 +534,9 @@ export class Match {
     let dmg =
       (a.damage *
         this.opt.power *
-        (p.id % 8 === 1 && p.hp < 50 ? 1.18 : 1) *
+        (p.id % 8 === 1 && attackerHP < 50 ? 1.18 : 1) *
         Math.max(0.55, 1 - p.combo * 0.07)) /
-      roster[o.id][8];
+      (1 + (roster[o.id][8] - 1) * 0.52);
     o.hp = clamp(o.hp - dmg);
     p.lastHit = j;
     p.damage += dmg;
@@ -535,7 +566,7 @@ export class Match {
     o.vy = a.launch;
     o.energy = clamp(o.energy + dmg * 0.72);
     p.energy = clamp(p.energy + (j < 9 ? dmg * 1.14 : 0));
-    this.freeze = j >= 9 ? 7 : j >= 2 ? 4 : 2;
+    this.freeze = Math.max(this.freeze, j >= 9 ? 7 : j >= 2 ? 4 : 2);
     this.emit("hit", o, j);
   }
 }

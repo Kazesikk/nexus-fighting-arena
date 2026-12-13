@@ -1,0 +1,360 @@
+{
+  "rounds": 15792,
+  "draws": 36,
+  "timeout": 0,
+  "byFighter": [
+    {
+      "name": "Kaizen",
+      "wins": 320,
+      "losses": 336,
+      "draws": 2
+    },
+    {
+      "name": "Ember",
+      "wins": 400,
+      "losses": 256,
+      "draws": 2
+    },
+    {
+      "name": "Cryon",
+      "wins": 342,
+      "losses": 314,
+      "draws": 2
+    },
+    {
+      "name": "Onyx",
+      "wins": 306,
+      "losses": 350,
+      "draws": 2
+    },
+    {
+      "name": "Nyx",
+      "wins": 300,
+      "losses": 356,
+      "draws": 2
+    },
+    {
+      "name": "Atlas",
+      "wins": 278,
+      "losses": 378,
+      "draws": 2
+    },
+    {
+      "name": "Volt",
+      "wins": 308,
+      "losses": 350,
+      "draws": 0
+    },
+    {
+      "name": "Nexus",
+      "wins": 318,
+      "losses": 340,
+      "draws": 0
+    },
+    {
+      "name": "Vortex",
+      "wins": 410,
+      "losses": 244,
+      "draws": 4
+    },
+    {
+      "name": "Tempest",
+      "wins": 358,
+      "losses": 300,
+      "draws": 0
+    },
+    {
+      "name": "Solara",
+      "wins": 332,
+      "losses": 326,
+      "draws": 0
+    },
+    {
+      "name": "Tide",
+      "wins": 330,
+      "losses": 324,
+      "draws": 4
+    },
+    {
+      "name": "Cipher",
+      "wins": 318,
+      "losses": 338,
+      "draws": 2
+    },
+    {
+      "name": "Omega",
+      "wins": 284,
+      "losses": 374,
+      "draws": 0
+    },
+    {
+      "name": "Glitch",
+      "wins": 302,
+      "losses": 354,
+      "draws": 2
+    },
+    {
+      "name": "Circuit",
+      "wins": 380,
+      "losses": 278,
+      "draws": 0
+    },
+    {
+      "name": "Chrome",
+      "wins": 320,
+      "losses": 338,
+      "draws": 0
+    },
+    {
+      "name": "Vector",
+      "wins": 390,
+      "losses": 268,
+      "draws": 0
+    },
+    {
+      "name": "Zero",
+      "wins": 382,
+      "losses": 276,
+      "draws": 0
+    },
+    {
+      "name": "Phantom",
+      "wins": 320,
+      "losses": 336,
+      "draws": 2
+    },
+    {
+      "name": "Raven",
+      "wins": 328,
+      "losses": 328,
+      "draws": 2
+    },
+    {
+      "name": "Spectra",
+      "wins": 302,
+      "losses": 356,
+      "draws": 0
+    },
+    {
+      "name": "Eclipse",
+      "wins": 354,
+      "losses": 300,
+      "draws": 4
+    },
+    {
+      "name": "Wraith",
+      "wins": 350,
+      "losses": 308,
+      "draws": 0
+    },
+    {
+      "name": "Mirage",
+      "wins": 302,
+      "losses": 354,
+      "draws": 2
+    },
+    {
+      "name": "Obsidian",
+      "wins": 334,
+      "losses": 320,
+      "draws": 4
+    },
+    {
+      "name": "Astra",
+      "wins": 342,
+      "losses": 314,
+      "draws": 2
+    },
+    {
+      "name": "Nova",
+      "wins": 304,
+      "losses": 352,
+      "draws": 2
+    },
+    {
+      "name": "Zenith",
+      "wins": 284,
+      "losses": 374,
+      "draws": 0
+    },
+    {
+      "name": "Lunar",
+      "wins": 340,
+      "losses": 316,
+      "draws": 2
+    },
+    {
+      "name": "Orion",
+      "wins": 310,
+      "losses": 346,
+      "draws": 2
+    },
+    {
+      "name": "Pulsar",
+      "wins": 348,
+      "losses": 308,
+      "draws": 2
+    },
+    {
+      "name": "Quasar",
+      "wins": 286,
+      "losses": 368,
+      "draws": 4
+    },
+    {
+      "name": "Titan",
+      "wins": 348,
+      "losses": 310,
+      "draws": 0
+    },
+    {
+      "name": "Echo",
+      "wins": 296,
+      "losses": 362,
+      "draws": 0
+    },
+    {
+      "name": "Drift",
+      "wins": 348,
+      "losses": 308,
+      "draws": 2
+    },
+    {
+      "name": "Frostbite",
+      "wins": 330,
+      "losses": 326,
+      "draws": 2
+    },
+    {
+      "name": "Rune",
+      "wins": 324,
+      "losses": 334,
+      "draws": 0
+    },
+    {
+      "name": "Jade",
+      "wins": 306,
+      "losses": 352,
+      "draws": 0
+    },
+    {
+      "name": "Terra",
+      "wins": 310,
+      "losses": 348,
+      "draws": 0
+    },
+    {
+      "name": "Aegis",
+      "wins": 304,
+      "losses": 352,
+      "draws": 2
+    },
+    {
+      "name": "Chronos",
+      "wins": 352,
+      "losses": 302,
+      "draws": 4
+    },
+    {
+      "name": "Paradox",
+      "wins": 348,
+      "losses": 310,
+      "draws": 0
+    },
+    {
+      "name": "Flux",
+      "wins": 386,
+      "losses": 268,
+      "draws": 4
+    },
+    {
+      "name": "Aurora",
+      "wins": 376,
+      "losses": 280,
+      "draws": 2
+    },
+    {
+      "name": "Helix",
+      "wins": 254,
+      "losses": 404,
+      "draws": 0
+    },
+    {
+      "name": "Singularity",
+      "wins": 282,
+      "losses": 374,
+      "draws": 2
+    },
+    {
+      "name": "Genesis",
+      "wins": 310,
+      "losses": 346,
+      "draws": 2
+    }
+  ],
+  "byLevel": [
+    {
+      "difficulty": "Beginner",
+      "left": 1128,
+      "right": 1128,
+      "draws": 0,
+      "timeout": 0,
+      "seconds": 14.15,
+      "rounds": 2256
+    },
+    {
+      "difficulty": "Easy",
+      "left": 1124,
+      "right": 1124,
+      "draws": 8,
+      "timeout": 0,
+      "seconds": 13.56,
+      "rounds": 2256
+    },
+    {
+      "difficulty": "Normal",
+      "left": 1125,
+      "right": 1125,
+      "draws": 6,
+      "timeout": 0,
+      "seconds": 13.35,
+      "rounds": 2256
+    },
+    {
+      "difficulty": "Hard",
+      "left": 1127,
+      "right": 1127,
+      "draws": 2,
+      "timeout": 0,
+      "seconds": 13.55,
+      "rounds": 2256
+    },
+    {
+      "difficulty": "Expert",
+      "left": 1123,
+      "right": 1123,
+      "draws": 10,
+      "timeout": 0,
+      "seconds": 14.51,
+      "rounds": 2256
+    },
+    {
+      "difficulty": "Master",
+      "left": 1125,
+      "right": 1125,
+      "draws": 6,
+      "timeout": 0,
+      "seconds": 15.03,
+      "rounds": 2256
+    },
+    {
+      "difficulty": "Legendary",
+      "left": 1126,
+      "right": 1126,
+      "draws": 4,
+      "timeout": 0,
+      "seconds": 14.97,
+      "rounds": 2256
+    }
+  ]
+}

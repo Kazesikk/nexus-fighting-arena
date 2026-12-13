@@ -11,6 +11,19 @@ const tick = (m: Match, n: number, a = 0, b = 0) => {
   while (n-- > 0) m.step([a, b]);
 };
 describe("fixed-step combat", () => {
+  it("awards both hits when attacks make contact on the same frame", () => {
+    const m = duel(1);
+    tick(m, 10, K.Light, K.Light);
+    expect(m.p.map((p) => p.hits)).toEqual([1, 1]);
+    expect(m.p[0].hp).toBeLessThan(100);
+    expect(m.p[0].hp).toEqual(m.p[1].hp);
+  });
+  it("ignores keyboard input on CPU sides during hit stop", () => {
+    const m = new Match([0, 1], { ...rules, mode: "AI vs AI" });
+    m.freeze = 1;
+    tick(m, 1, K.Ult, K.Light);
+    expect(m.p.map((p) => p.buffer)).toEqual([0, 0]);
+  });
   it("trades range for recovery and enforces meter cost", () => {
     const m = duel();
     tick(m, 1, K.Ult);

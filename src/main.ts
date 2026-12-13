@@ -503,7 +503,7 @@ async function loadRound() {
     if (token !== serial) return;
     await stage.renderer.compileAsync(stage.scene, stage.cam);
     if (token !== serial) return;
-    match = new Match(picks, opt);
+    match = new Match(picks, opt, 104729 + 101 * run.leg + 17 * (round - 1));
     match.p[0].hp = run.hp;
     save.stage = idx;
     persist();
@@ -1328,7 +1328,7 @@ function extras() {
       (update
         ? btn("Apply update " + esc(update), () => location.reload(), "row")
         : "") +
-      "<h3>Credits</h3><p>Original modeling and animation in Blender. Engine built with Three.js and TypeScript. Music and effects synthesized with Web Audio. Type by Barlow and Space Grotesk.</p><h3>Update history</h3><p>0.4 • Expanded roster and arenas, alternate armor sets and movement library.</p><p>0.3 • Fourteen match formats, campaign paths and brackets.</p><p>0.2 • Eight fighters and six arenas.</p><p>0.1 • The first duel. Kaizen and Ember meet in Neon District.</p>" +
+      "<h3>Credits</h3><p>Original modeling and animation in Blender. Engine built with Three.js and TypeScript. Music and effects synthesized with Web Audio. Type by Barlow and Space Grotesk.</p><h3>Update history</h3><p>0.4.1 • Simultaneous hits and fairer CPU matches.</p><p>0.4 • Expanded roster and arenas, alternate armor sets and movement library.</p><p>0.3 • Fourteen match formats, campaign paths and brackets.</p><p>0.2 • Eight fighters and six arenas.</p><p>0.1 • The first duel. Kaizen and Ember meet in Neon District.</p>" +
       btn("Return", home) +
       "</div></div>" +
       foot("Local data • IndexedDB"),

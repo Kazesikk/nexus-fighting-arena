@@ -1,0 +1,361 @@
+{
+  "rounds": 15792,
+  "draws": 0,
+  "timeout": 0,
+  "byFighter": [
+    {
+      "name": "Kaizen",
+      "wins": 250,
+      "losses": 408,
+      "draws": 0
+    },
+    {
+      "name": "Ember",
+      "wins": 397,
+      "losses": 261,
+      "draws": 0
+    },
+    {
+      "name": "Cryon",
+      "wins": 368,
+      "losses": 290,
+      "draws": 0
+    },
+    {
+      "name": "Onyx",
+      "wins": 396,
+      "losses": 262,
+      "draws": 0
+    },
+    {
+      "name": "Nyx",
+      "wins": 260,
+      "losses": 398,
+      "draws": 0
+    },
+    {
+      "name": "Atlas",
+      "wins": 380,
+      "losses": 278,
+      "draws": 0
+    },
+    {
+      "name": "Volt",
+      "wins": 213,
+      "losses": 445,
+      "draws": 0
+    },
+    {
+      "name": "Nexus",
+      "wins": 280,
+      "losses": 378,
+      "draws": 0
+    },
+    {
+      "name": "Vortex",
+      "wins": 284,
+      "losses": 374,
+      "draws": 0
+    },
+    {
+      "name": "Tempest",
+      "wins": 427,
+      "losses": 231,
+      "draws": 0
+    },
+    {
+      "name": "Solara",
+      "wins": 297,
+      "losses": 361,
+      "draws": 0
+    },
+    {
+      "name": "Tide",
+      "wins": 318,
+      "losses": 340,
+      "draws": 0
+    },
+    {
+      "name": "Cipher",
+      "wins": 289,
+      "losses": 369,
+      "draws": 0
+    },
+    {
+      "name": "Omega",
+      "wins": 371,
+      "losses": 287,
+      "draws": 0
+    },
+    {
+      "name": "Glitch",
+      "wins": 221,
+      "losses": 437,
+      "draws": 0
+    },
+    {
+      "name": "Circuit",
+      "wins": 354,
+      "losses": 304,
+      "draws": 0
+    },
+    {
+      "name": "Chrome",
+      "wins": 414,
+      "losses": 244,
+      "draws": 0
+    },
+    {
+      "name": "Vector",
+      "wins": 314,
+      "losses": 344,
+      "draws": 0
+    },
+    {
+      "name": "Zero",
+      "wins": 284,
+      "losses": 374,
+      "draws": 0
+    },
+    {
+      "name": "Phantom",
+      "wins": 294,
+      "losses": 364,
+      "draws": 0
+    },
+    {
+      "name": "Raven",
+      "wins": 234,
+      "losses": 424,
+      "draws": 0
+    },
+    {
+      "name": "Spectra",
+      "wins": 257,
+      "losses": 401,
+      "draws": 0
+    },
+    {
+      "name": "Eclipse",
+      "wins": 414,
+      "losses": 244,
+      "draws": 0
+    },
+    {
+      "name": "Wraith",
+      "wins": 293,
+      "losses": 365,
+      "draws": 0
+    },
+    {
+      "name": "Mirage",
+      "wins": 317,
+      "losses": 341,
+      "draws": 0
+    },
+    {
+      "name": "Obsidian",
+      "wins": 413,
+      "losses": 245,
+      "draws": 0
+    },
+    {
+      "name": "Astra",
+      "wins": 295,
+      "losses": 363,
+      "draws": 0
+    },
+    {
+      "name": "Nova",
+      "wins": 283,
+      "losses": 375,
+      "draws": 0
+    },
+    {
+      "name": "Zenith",
+      "wins": 327,
+      "losses": 331,
+      "draws": 0
+    },
+    {
+      "name": "Lunar",
+      "wins": 312,
+      "losses": 346,
+      "draws": 0
+    },
+    {
+      "name": "Orion",
+      "wins": 383,
+      "losses": 275,
+      "draws": 0
+    },
+    {
+      "name": "Pulsar",
+      "wins": 304,
+      "losses": 354,
+      "draws": 0
+    },
+    {
+      "name": "Quasar",
+      "wins": 348,
+      "losses": 310,
+      "draws": 0
+    },
+    {
+      "name": "Titan",
+      "wins": 432,
+      "losses": 226,
+      "draws": 0
+    },
+    {
+      "name": "Echo",
+      "wins": 325,
+      "losses": 333,
+      "draws": 0
+    },
+    {
+      "name": "Drift",
+      "wins": 250,
+      "losses": 408,
+      "draws": 0
+    },
+    {
+      "name": "Frostbite",
+      "wins": 443,
+      "losses": 215,
+      "draws": 0
+    },
+    {
+      "name": "Rune",
+      "wins": 372,
+      "losses": 286,
+      "draws": 0
+    },
+    {
+      "name": "Jade",
+      "wins": 313,
+      "losses": 345,
+      "draws": 0
+    },
+    {
+      "name": "Terra",
+      "wins": 355,
+      "losses": 303,
+      "draws": 0
+    },
+    {
+      "name": "Aegis",
+      "wins": 358,
+      "losses": 300,
+      "draws": 0
+    },
+    {
+      "name": "Chronos",
+      "wins": 317,
+      "losses": 341,
+      "draws": 0
+    },
+    {
+      "name": "Paradox",
+      "wins": 305,
+      "losses": 353,
+      "draws": 0
+    },
+    {
+      "name": "Flux",
+      "wins": 363,
+      "losses": 295,
+      "draws": 0
+    },
+    {
+      "name": "Aurora",
+      "wins": 338,
+      "losses": 320,
+      "draws": 0
+    },
+    {
+      "name": "Helix",
+      "wins": 300,
+      "losses": 358,
+      "draws": 0
+    },
+    {
+      "name": "Singularity",
+      "wins": 364,
+      "losses": 294,
+      "draws": 0
+    },
+    {
+      "name": "Genesis",
+      "wins": 366,
+      "losses": 292,
+      "draws": 0
+    }
+  ],
+  "byLevel": [
+    {
+      "difficulty": "Beginner",
+      "left": 692,
+      "right": 1564,
+      "draws": 0,
+      "timeout": 0,
+      "seconds": 11.79,
+      "rounds": 2256
+    },
+    {
+      "difficulty": "Easy",
+      "left": 1785,
+      "right": 471,
+      "draws": 0,
+      "timeout": 0,
+      "seconds": 12.14,
+      "rounds": 2256
+    },
+    {
+      "difficulty": "Normal",
+      "left": 1110,
+      "right": 1146,
+      "draws": 0,
+      "timeout": 0,
+      "seconds": 13.45,
+      "rounds": 2256
+    },
+    {
+      "difficulty": "Hard",
+      "left": 1016,
+      "right": 1240,
+      "draws": 0,
+      "timeout": 0,
+      "seconds": 13.32,
+      "rounds": 2256
+    },
+    {
+      "difficulty": "Expert",
+      "left": 1175,
+      "right": 1081,
+      "draws": 0,
+      "timeout": 0,
+      "seconds": 14.18,
+      "rounds": 2256
+    },
+    {
+      "difficulty": "Master",
+      "left": 906,
+      "right": 1350,
+      "draws": 0,
+      "timeout": 0,
+      "seconds": 16.82,
+      "rounds": 2256
+    },
+    {
+      "difficulty": "Legendary",
+      "left": 861,
+      "right": 1395,
+      "draws": 0,
+      "timeout": 0,
+      "seconds": 16.32,
+      "rounds": 2256
+    }
+  ],
+  "elapsedMs": 1772
+}

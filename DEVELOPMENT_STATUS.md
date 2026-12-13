@@ -1,5 +1,5 @@
 # NEXUS • Development status
-## Release 0.4.0 • 13 December 2026
+## Release 0.4.1 • 13 December 2026
 The full roster milestone is playable. See [CI and deployment history](https://github.com/Kazesikk/nexus-fighting-arena/actions/workflows/pages.yml) for live results.
 
 | Area | Verified locally |
@@ -9,7 +9,8 @@ The full roster milestone is playable. See [CI and deployment history](https://g
 | Animation | 100 named NLA actions per fighter. 4,800 sampled clip hashes passed the uniqueness check. Motion Library exposes the full set. Three.js decoded every GLB and sampled 14,400 poses. |
 | Arenas | 40 playable Blender stages with rendered previews, fog, procedural skies, effects and a common competition platform. Some stages include moving scenery. |
 | Gameplay | Quick Play and 14 local match formats, seven AI levels, buffered combos, guard, parries, supers, ultimates and tags. Web Audio, speech synthesis, standard gamepad handling, rebinding, settings, IndexedDB and profile rewards are included. |
-| QA | 78 Vitest cases passed. Two production Playwright tests passed. The 14-mode Chrome walkthrough entered each match and exited to the menu without page errors. This does not cover every ending or hardware configuration. |
+| QA | 80 Vitest cases passed. Two production Playwright tests passed. The 14-mode Chrome walkthrough entered each match and exited to the menu without page errors. This does not cover every ending or hardware configuration. |
+| Balance | All 15,792 simulated rounds finished without timing out. Each reversed matchup produced the same winner or draw. Fighter win rates ranged from 38.6% to 62.3% in this single-seed sample. |
 | Performance | A 0.4.0 Chrome desktop benchmark requested hardware acceleration but received WebGL 2 via SwiftShader. Mean 2.99 FPS at 1280 × 720, median frame 331.5 ms. Earlier software measurements were 5.53 FPS at 854 × 480 and 2.91 at 1280 × 720. No native GPU or 240 FPS result. |
 | Publishing | The authorized public repository uses the main branch and GitHub Pages via Actions. Releases 0.2.0 and 0.3.0 were verified on the public URL with Quick Play and actual health changes. Check the workflow result for the latest commit. |
 
@@ -26,4 +27,4 @@ The full roster milestone is playable. See [CI and deployment history](https://g
 3. Differentiate move timing, AI decision making and passive mechanics by fighter. Test every storyline and circuit on physical controllers and run a larger balance sweep.
 4. Expand the narrative, voice work, environment animation, character mastery and accessibility passes. Verify release notification, rollback and old saves across deployments.
 
-[Raw validation](benchmarks/animation.json) · [Browser walkthrough](benchmarks/tour.json) · [Performance data](benchmarks/hardware.json) · [Test instructions](docs/QA.md)
+[Side reversal test](benchmarks/balance.json) · [Raw validation](benchmarks/animation.json) · [Browser walkthrough](benchmarks/tour.json) · [Performance data](benchmarks/hardware.json) · [Test instructions](docs/QA.md)

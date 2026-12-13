@@ -1,4 +1,6 @@
 # Release notes
+## 0.4.1 • Simultaneous hits and fairer CPU matches
+Both sides choose actions from the same frame and get independent random numbers. Attacks landing on the same frame can trade. Fighter speed now affects startup and recovery. Adjusted defense, power and spacing. Automated tests replay each pair in both directions across all seven difficulties.
 ## 0.4.0 • Full roster
 Expands to 48 playable fighters, 40 competition stages and 100 NLA actions per rig. Introduces four optional equipment sets per suit, 10 color choices, a motion viewer, faction and region filters, profile rewards, and background Meshopt decoding. Adds a Three.js runtime test of every exported action.
 ## 0.3.0 • Circuits

@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "fighters": 48,
+  "stages": 40,
+  "clips": 4800,
+  "garments": 192,
+  "samples": 14400,
+  "method": "GLTFLoader and MeshoptDecoder, three keyed times per clip with animated skin samples"
+}

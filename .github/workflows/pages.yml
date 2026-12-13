@@ -25,6 +25,7 @@ jobs:
       - run: npm run build
       - run: node scripts/check.mjs --dist
       - run: npx playwright install --with-deps chromium
+      - run: node scripts/playcheck.mjs
       - run: npm run e2e
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'

@@ -45,6 +45,10 @@ def landmarks(i,block,ring,rng):
             shaft(metal,x,11,h,.028,.76)
     # Coastal, canyon and waterfall layouts are grouped by their shared terrain.
     i={28:29,29:30,30:28}.get(i,i)
+    # Ground elevated structures against the recessed scenery plane.
+    if i in (7,8,10,11,14,15,16,17,18,19,20,21,22,25,26,28,30,31,34,35,37,39):
+        block(rock if 14<=i<32 else ink,0,9,-1.47,39,12,2.95)
+        block(metal,0,3.04,-.055,38,.22,.21)
     # Urban landmarks
     if i in [6,12,13]:
         city(14)
@@ -177,7 +181,9 @@ def landmarks(i,block,ring,rng):
             if i==17:
                 for j in range(4):shaft(rock,0,7,j*.19,2.68-.36*j,.22)
             else:
-                for j in range(33):block(C([sign,light,metal]),R(-2.87,2.87),R(6.7,7.24),1.25,R(.034,.32),.041,R(4.5,7.1))
+                block(haze,0,7.47,1.29,5.78,.41,6.83)
+                for j in range(70):block(C([sign,light,metal]),R(-2.87,2.87),R(6.7,7.24),1.25,R(.034,.32),.041,R(5.4,7.1))
+                for x in [-3.1,3.2]:tree(x,5,.05,1.38)
     # Biomes and orbital sites
     if i==24:
         for j in range(36):

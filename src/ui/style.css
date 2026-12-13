@@ -120,3 +120,4 @@ kbd{font:700 .82rem "Space Grotesk";text-transform:uppercase;display:inline-bloc
 .reduce *{transition:none!important;animation:none!important}
 @media(max-aspect-ratio:1/1){:root{--unit:1.52vw}.nav{height:5.2rem;width:31rem}.logo{width:41rem}.hero{bottom:11%}.grid{grid-template-columns:1fr}.roster{flex-wrap:wrap}.tile img{width:5.42rem;height:5.1rem}.side{max-width:83%}.energy{width:21rem}.sheet{bottom:12%}.pick{top:12%}.profile{top:3%}footer{gap:1rem}footer small{letter-spacing:.03em}.help{font-size:.78rem}}
 
+.picker-tools{position:absolute;bottom:calc(11% + 9.5rem);left:6%;display:flex;align-items:center;gap:.45rem}.picker-tools button{font-size:.77rem;padding:.54rem .9rem}.picker-tools small{margin-left:1rem;color:#fff;text-shadow:0 1px 5px #000}

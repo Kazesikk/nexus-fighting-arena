@@ -43,6 +43,7 @@ class Actor{
   const skin=clone(g.scene)
   this.root.add(skin)
   skin.traverse(obj=>{
+   if(/^Kit[1-4]$/.test(obj.name))obj.visible=Number(obj.name[3])===save.kit[id]
    if(obj instanceof T.Mesh){
     obj.frustumCulled=false
     const m=obj.material=obj.material.clone() as T.MeshStandardMaterial;this.owned.push(m)
@@ -63,7 +64,7 @@ class Actor{
  pose(name:string,dt:number,age?:number,duration?:number){
   const action=this.actions.get(name)!
   if(this.last!==name){
-   const repeat=['idle','walk','select'].includes(name)
+   const repeat=['idle','walk','select','reverse','sprint','breathe','restless'].includes(name)
    action.reset().setLoop(repeat?T.LoopRepeat:T.LoopOnce,Infinity)
    action.clampWhenFinished=true;action.play()
    if(this.current)action.crossFadeFrom(this.current,name==='hit'?.028:.073,false)
@@ -199,7 +200,7 @@ export class Stage{
     const actor=this.actors[i],p=match?.p[i]
     if(p&&p.id!==actor.id)continue
     const root=actor.root
-    if(menu){root.position.set(a*.267+(a<1?.22:0),0,0);root.rotation.y=.83+Math.sin(tm*.46)*.08;root.scale.x=-1;actor.pose('select',dt)}
+    if(menu){root.position.set(a*.267+(a<1?.22:0),0,0);root.rotation.y=.83+Math.sin(tm*.46)*.08;root.scale.x=-1;actor.pose(this.mode==='menu'?'select':'idle',dt)}
     else{
       root.position.set(p?p.px+(p.x-p.px)*alpha:i?1.46:-1.46,p?p.py+(p.y-p.py)*alpha:0,0)
       root.rotation.y=-(p?.dir??(i?-1:1))*.24

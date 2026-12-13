@@ -114,6 +114,8 @@ def studio(fighter):
     scene.render.filepath='//../public/assets/'+key+'.png'
 
 module('fighters')
+module('regalia')
+module('choreography')
 module('motion')
 module('stages')
 def build(index,character=True,render=False):

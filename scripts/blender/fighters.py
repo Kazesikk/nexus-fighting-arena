@@ -95,18 +95,18 @@ def fighter(i):
             box(b,c,(-.024,(.147+j*.011)*s,1.852),(.116-j*.028,.02,.116-j*.028),(0,45,0),.34)
         lengths=[(.334,2.139),(.217,2.222),(.279,2.085),(.141,2.025),(.045,2.215),(.282,1.933),(.322,1.999),(.093,2.255)]
         dx,h=lengths[family]
-        for j in range([2,4,3,1,1,3,2,3][family]):
+        for j in range([2,4,3,1,1,3,2,3][family] if i<8 else 0):
             x=.048-.039*j
             z=1.92-.04*j
             fin(b,armor if j%2==0 else trim,.119*s,[(x+.049,z),(x,z+.06),(-dx-.043*j,h-.09*j),(x-.127,z-.016),(x-.041,z-.042)],.041,s,.02)
             fin(b,gold if j%2==0 else glow,.18*s,[(x+.012,z),(x-.02,z+.026),(-dx+.063-.042*j,h-.04-.09*j)],.005,s)
     for j in range(3):box(b,steel,(.215-j*.01,0,1.806-.019*j),(.02,.075,.009))
-    if family in [1,2,4,7]:
+    if i<8 and family in [1,2,4,7]:
         for j in range(-2,3):
             fin(b,trim if family!=2 else glow,.038*j,[(.087,1.97),(.004,2.073),(-.18-.048*j,2.24-.036*abs(j)),(-.148,1.975)],.03)
-    if family==4:
+    if i<8 and family==4:
         loft(b,armor,0,0,[(1.948,.405,.405),(1.99,.386,.386),(2.109,.089,.089)],24)
-    if family in [5,7]:
+    if i<8 and family in [5,7]:
         for j in range(22):
             a=tau*j/22
             box(b,glow if j%3==0 else gold,(-.26,.322*cos(a),1.81+.322*sin(a)),(.039,.032,.082),(math.degrees(a),0,0))
@@ -162,5 +162,7 @@ def fighter(i):
         loft(b,black,.043,y,[(.005,.183,.105),(.041,.19,.111),(.081,.185,.106),(.121,.126,.096,-.04),(.197,.085,.081,-.054)],10,.64)
         loft(b,steel,.051,y,[(.047,.186,.113),(.081,.184,.114),(.103,.163,.098)],10,.66)
         box(b,trim,(.147,y,.11),(.154,.181,.045),(0,8,0),.28)
+    if i>=8:trim_suit(i,w)
     mesh(name+" shell",rig)
+    kits(w,rig)
     animate(rig,i)

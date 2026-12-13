@@ -2,7 +2,7 @@
 # against the lowest supporting ankle so the feet stay on the stage.
 def animate(rig,i):
     data=rig.animation_data_create()
-    sway=[0,12,-7,7,-12,16,5,-4][i]
+    sway=[0,12,-7,7,-12,16,5,-4][i] if i<8 else (i*13)%31-15
     # lean, lead upper arm/forearm, rear upper arm/forearm, lead thigh/shin, rear thigh/shin, scarf
     rest=[8+sway*.22,-48-sway,-128+sway,-16+sway,-139+sway,-41,2,6,40,0]
     breath=[12+sway*.22,-52-sway,-132+sway,-21+sway,-147+sway,-45,5,3,45,-8]
@@ -15,7 +15,7 @@ def animate(rig,i):
     hero=[5,-23-sway*.6,-60,-5,-42,-23,8,7,26,0]
     win=[-7,-146,-204,12,-49,-19,6,6,19,16]
     poses={
-      'idle':[(1,rest),(30+i,breath),(59+i*2,rest)],
+      'idle':[(1,rest),(30+i%9,breath),(59+(i%9)*2,rest)],
       'select':[(1,hero),(34,hero[:1]+[-30,-63,-9,-46]+hero[5:9]+[-11]),(67,hero)],
       'enter':[(1,hero),(14,duck),(21,brace),(34,rest)],
       'walk':[(1,rest),(7,[-2,-21,-96,-46,-136,-28,34,-8,39,8]),(14,[14,-16,-124,-57,-134,6,37,-40,4,-7]),(21,[7,-43,-123,-30,-112,-6,36,-25,26,8]),(28,rest)],
@@ -57,6 +57,7 @@ def animate(rig,i):
         if i%2 and j in [0,1,3,5,8,10,12]:
             end[1:5]=end[3:5]+end[1:3]
         poses[label]=[(1,rest),(max(2,peak-3),[start,duck,brace,jump][(j+i)%4] if j>1 else breath),(peak,end),(peak+2,end),(peak+5,breath),(2*peak+4,rest)]
+    choreography(i,poses,rest,breath,hero,duck,brace,jump,flinch,win,start,run,strikes)
     for name,keys in poses.items():
         act=bpy.data.actions.new(name)
         data.action=act

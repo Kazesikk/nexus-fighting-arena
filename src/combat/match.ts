@@ -88,7 +88,7 @@ export class Match{
   if(p.tagCD)p.tagCD--
   if(p.invuln)p.invuln--
   p.cd.forEach((v,j)=>{if(v)p.cd[j]--})
-  p.stamina=clamp(p.stamina+(p.id===6?.64:.32)*this.opt.regen)
+  p.stamina=clamp(p.stamina+(p.id%8===6?.64:.32)*this.opt.regen)
   p.energy=clamp(p.energy+.047*this.opt.regen)
   if(!p.hold)p.guard=clamp(p.guard+.23*this.opt.regen)
   p.vy-=.36;p.y=Math.max(0,p.y+p.vy/60)
@@ -116,12 +116,13 @@ export class Match{
     p.buffer=0;return
   }
   if(q&K.Tag&&this.opt.mode==='Tag Team'&&!p.tagCD&&p.reserve>0){this.switch(p);p.buffer=0;return}
-  if(q&K.Jump&&(!p.y||(!p.double&&[0,4,6].includes(p.id)))){
-   p.double=!!p.y;p.vy=p.double?5.75:7.3;p.y+=.01;p.pose('jump',true);p.buffer=0;p.moves++
+  if(q&K.Jump&&(!p.y||(!p.double&&[0,4,6].includes(p.id%8)))){
+   p.double=!!p.y;p.vy=p.double?5.75:7.3;p.y+=.01;p.pose(p.double?'double':'jump',true);p.buffer=0;p.moves++
   }else if(q&K.Dash&&p.stamina>=18&&!p.airdash){
    p.dash=(dx||p.dir)*9;p.stamina-=18;p.buffer=0;p.airdash=!!p.y;p.moves++
    if(p.id===0)p.energy=clamp(p.energy+5)
-   if(p.dash*p.dir<0){p.invuln=p.id===4?12:7;p.pose('evade',true)}else p.pose('dash',true)
+   if(p.id>0&&p.id%8===0)p.guard=clamp(p.guard+8)
+   if(p.dash*p.dir<0){p.invuln=p.id%8===4?12:7;p.pose('evade',true)}else p.pose(p.airdash?'glide':'dash',true)
    return
   }
   let j=q&K.Ult?12+Number(!!(q&K.Down)):q&K.Super?9+(q&K.Down?2:q&f?1:0):q&K.Art?3+(q&K.Light?5:p.y?4:q&K.Down?3:q&back?2:q&f?1:0):q&K.Heavy?2:q&K.Medium?1:q&K.Light?0:-1
@@ -129,14 +130,19 @@ export class Match{
     const a=attacks[p.id][j]
     if(!p.cd[j]&&p.energy>=a.cost){
      p.energy-=a.cost;p.cd[j]=a.cd;p.buffer=0;p.attack=j;p.age=0;p.landed=false;p.low=a.low||!!(m&K.Down)&&j<3
-     p.pose(a.clip,true);this.emit('start',p,j)
+     let clip=a.clip
+     if(j<3){const stance=p.y?'air':p.low?'crouch':dx===p.dir?'step':dx?'turn':'';clip=stance+a.clip}
+     else if(p.combo)clip='chain'+(j-3)
+     p.pose(clip,true);this.emit('start',p,j)
      if(j>=12)this.cinema=42
      return
     }
   }
   if(!p.y&&m&K.Down){p.pose('duck');return}
   p.x=clamp(p.x+dx*.059*style[6],-5.55,5.55)
-  p.pose(p.y?'jump':dx?'walk':'idle')
+  if(p.y){if(!['jump','double'].includes(p.clip))p.pose('jump')}
+  else if(['jump','double'].includes(p.clip))p.pose('land')
+  else if(p.clip!=='land'||p.frame>9||dx)p.pose(dx?(dx===p.dir?'walk':'reverse'):'idle')
  }
  strike(p:Body,o:Body){
    if(p.attack<0||p.landed||o.invuln)return
@@ -147,16 +153,16 @@ export class Match{
    const guarding=o.hold&&(!p.low||['shield','low'].includes(o.clip))
    if(guarding){
     o.blocks++
-    if(o.hold<=5){o.perfect++;o.energy=clamp(o.energy+(o.id===7?23:12));p.stun=22;p.attack=-1;p.pose('hit');this.emit('parry',o);this.freeze=4;return}
+    if(o.hold<=5){o.perfect++;o.pose('parry');o.energy=clamp(o.energy+(o.id%8===7?23:12));p.stun=22;p.attack=-1;p.pose('hit');this.emit('parry',o);this.freeze=4;return}
     const shield=o.clip==='shield'
-    o.guard=clamp(o.guard-a.damage*(shield?.34:o.id===3?1.03:1.74))
+    o.guard=clamp(o.guard-a.damage*(shield?.34:o.id%8===3?1.03:1.74))
     if(o.guard>0){if(j>=3&&!shield)o.hp=Math.max(1,o.hp-a.damage*.08);this.emit('block',o);return}
     this.emit('break',o)
    }
-   let dmg=a.damage*this.opt.power*(p.id===1&&p.hp<50?1.18:1)*Math.max(.55,1-p.combo*.07)/roster[o.id][8]
+   let dmg=a.damage*this.opt.power*(p.id%8===1&&p.hp<50?1.18:1)*Math.max(.55,1-p.combo*.07)/roster[o.id][8]
    o.hp=clamp(o.hp-dmg);p.lastHit=j;p.damage+=dmg;p.hits++;p.combo++;p.best=Math.max(p.best,p.combo);p.chain=39
-   o.stun=guarding?44:j===0?14:j===1?18:p.id===2&&j>=3?30:22;o.attack=-1;o.dash=0;o.hold=0;o.buffer=0;o.pose('hit',true)
-   o.x=clamp(o.x+p.dir*(p.id===5&&j===2?-.23:a.push),-5.55,5.55)
+   o.stun=guarding?44:j===0?14:j===1?18:p.id%8===2&&j>=3?30:22;o.attack=-1;o.dash=0;o.hold=0;o.buffer=0;o.pose('hit',true)
+   o.x=clamp(o.x+p.dir*(p.id%8===5&&j===2?-.23:a.push),-5.55,5.55)
    o.vy=a.launch;o.energy=clamp(o.energy+dmg*.72);p.energy=clamp(p.energy+(j<9?dmg*1.14:0))
    this.freeze=j>=9?7:j>=2?4:2;this.emit('hit',o,j)
  }

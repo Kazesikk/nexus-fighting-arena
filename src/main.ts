@@ -5,7 +5,7 @@ import {Stage} from './rendering/scene'
 import {audio,track,sound,speak} from './audio'
 import {Controls,short,clear} from './input'
 import {persist,restore,save,settings as S,apply} from './settings'
-import {caps,commands,costumes,defaults,difficulty,file,modes,paint,presets,roster,stages,artNames,motions} from './content'
+import {factions,caps,commands,costumes,defaults,difficulty,file,modes,paint,presets,roster,stages,artNames,motions} from './content'
 import {Match,rules,attacks,type Rules} from './combat/match'
 import {icon,logo} from './ui/icons'
 import {btn,esc,foot,fx,heading,major,navigate,open,screen,select} from './ui/dom'
@@ -30,7 +30,7 @@ function home(){
  open('',()=>logo+
  btn(`<div>Player 01<small>${save.xp%500} / 500 XP</small><div class="xp"><i style="width:${save.xp%500/5}%"></i></div></div><div class="level"><em>LV</em> ${xp()}</div>`,career,'profile')+
  '<nav>'+['Quick Play','Fight Modes','Fighters','Career','Settings','Extras'].map((s,i)=>btn(icon(i)+s,[()=>choose(0,true),modeScreen,collection,career,settings,extras][i],'nav')).join('')+'</nav>'+
- `<div class="hero"><small>0${hero+1} &nbsp; / &nbsp; ${roster[hero][1]}</small><div>${btn('‹',()=>change(-1),'circle','Previous fighter')}<span class="display">${roster[hero][0]}</span>${btn('›',()=>change(1),'circle','Next fighter')}</div></div>`+
+ `<div class="hero"><small>${String(hero+1).padStart(2,'0')} &nbsp; / &nbsp; ${roster[hero][1]}</small><div>${btn('‹',()=>change(-1),'circle','Previous fighter')}<span class="display">${roster[hero][0]}</span>${btn('›',()=>change(1),'circle','Next fighter')}</div></div>`+
  foot(update?'Update available • Extras':'Nexus &nbsp; / &nbsp; v'+__VERSION__,true),undefined,1)
 }
 function modeScreen(){
@@ -58,16 +58,20 @@ function setup(focus=0){
  (opt.mode==='Randomizer'?option('Modifiers',modifiers?'On':'Off',()=>{modifiers=!modifiers},2):'')+
  btn('How to play',()=>moves(()=>setup()),'row')+'</div></div>'+foot('Local play'),modeScreen,focus)
 }
-function pick(side:number){
+function pick(side:number,page=Math.floor(picks[side]/8),group=-1){
  state='pick'
  const slots=opt.mode==='Tag Team'?4:run.path?1:2
  const name=side===0?'Player 01':side===1?'Rival':'Reserve '+(side-1)
  const go=()=>{if(side+1<slots)pick(side+1);else if(opt.mode==='Story')prologue();else arena()}
- const show=(i:number)=>{picks[side]=i;pick(side)}
+ const pool=roster.map((_,i)=>i).filter(i=>group<0||roster[i][2]===factions[group])
+ const pages=Math.ceil(pool.length/8)
+ const show=(i:number)=>{picks[side]=i;pick(side,Math.floor(pool.indexOf(i)/8),group)}
+ const filter=()=>{let n=group;do{n=(n+2)%(factions.length+1)-1}while(n!==-1&&!roster.some(r=>r[2]===factions[n]));pick(side,0,n)}
+ const slotsOnPage=pool.slice(page*8,(page+1)*8)
  void stage.set('preview',idx,side>=2?picks.slice(2,4):picks.slice(0,2)).catch(fail)
  const r=roster[picks[side]]
  open('select',()=>`<div class="pick"><div class="name">${label('Select • '+name)}<h1>${r[0]}</h1><p>${r[1]} &nbsp; / &nbsp; ${r[2]}</p><p>${r[5]}</p></div><div class="name">${label(opt.mode)}<h2>${roster[picks[0]][0]} &nbsp; vs &nbsp; ${roster[picks[1]][0]}</h2></div></div>
- <div class="roster">${btn('Random',()=>show(Math.floor(Math.random()*roster.length)))}${roster.map((r,i)=>btn(thumb(i)+'<span>'+r[0]+'</span>',()=>show(i),'tile '+(picks[side]===i?'chosen':''))).join('')}${major('Lock in',go)}</div>`+foot('Choose '+name),()=>side?pick(side-1):setup(),roster.length+1)
+ <div class="roster">${btn('‹',()=>pick(side,cycle(page-1,pages),group),'circle','Previous roster page')}${slotsOnPage.map(i=>btn(thumb(i)+'<span>'+roster[i][0]+'</span>',()=>show(i),'tile '+(picks[side]===i?'chosen':''))).join('')}${btn('›',()=>pick(side,cycle(page+1,pages),group),'circle','Next roster page')}${major('Lock in',go)}</div><div class="picker-tools">${btn(group===-1?'All factions':factions[group],filter)}${btn('Random',()=>show(pool[Math.floor(Math.random()*pool.length)]))}<small>${page+1} / ${pages}</small></div>`+foot('Choose '+name),()=>side?pick(side-1):setup(),slotsOnPage.length+2)
 }
 function arena(){
  state='arena'
@@ -106,7 +110,7 @@ async function loadRound(){
  if(token!==serial)return
  await stage.renderer.compileAsync(stage.scene,stage.cam)
  if(token!==serial)return
- match=new Match(picks,opt);match.p[0].hp=run.hp;save.stage=idx;persist();speak(['The storm remembers.','Keep the fire alive.','I remember summer.','The pass will hold.','Watch your shadow.','I carry the stars.','Try to keep up.','One gate remains.'][picks[0]],true,picks[0])
+ match=new Match(picks,opt);match.p[0].hp=run.hp;save.stage=idx;persist();speak(['The storm remembers.','Keep the fire alive.','I remember summer.','The pass will hold.','Watch your shadow.','I carry the stars.','Try to keep up.','One gate remains.'][picks[0]]??roster[picks[0]][4].split('.')[0],true,picks[0])
  intro=S.skip||opt.mode==='Training'?0:1.75;ended=0;acc=0;track(idx);hud();if(!S.voices)speak('Round '+round)
  }catch(e){fail(e)}
 }
@@ -219,7 +223,7 @@ function collection(){
  const i=save.hero,r=roster[i]
  function change(d:number){save.hero=cycle(i+d,roster.length);persist();collection()}
  void stage.set('menu',0,[i]).catch(fail)
- open('',()=>'<div class="side">'+heading(r[2],r[0])+'<h3>'+r[1]+'</h3><p>'+r[4]+'</p><p>'+r[5]+' • Mastery '+(1+Math.floor(save.mastery[i]/350))+'</p>'+['Speed','Power','Defense'].map((s,j)=>'<div>'+s+'<div class="bar"><i style="width:'+Number(r[j+6])*65+'%"></i></div></div>').join('')+'<div class="flex">'+btn('‹ Prev',()=>change(-1))+btn('Next ›',()=>change(1))+btn('Moves',()=>moves(collection))+'</div>'+btn('Finish <strong>'+costumes[save.kit[i]]+'</strong>',()=>{save.kit[i]=cycle(save.kit[i]+1,5);persist();collection();select(3)},'row')+btn('Color <strong>'+paint[save.paint[i]]+'</strong>',()=>{save.paint[i]=cycle(save.paint[i]+1,10);persist();collection();select(4)},'row')+'</div>'+foot('Changes save automatically'),home)
+ open('',()=>'<div class="side">'+heading(r[2],r[0])+'<h3>'+r[1]+'</h3><p>'+r[4]+'</p><p>'+r[5]+' • Mastery '+(1+Math.floor(save.mastery[i]/350))+'</p>'+['Speed','Power','Defense'].map((s,j)=>'<div>'+s+'<div class="bar"><i style="width:'+Number(r[j+6])*65+'%"></i></div></div>').join('')+'<div class="flex">'+btn('‹ Prev',()=>change(-1))+btn('Next ›',()=>change(1))+btn('Moves',()=>moves(collection))+'</div>'+btn('Outfit <strong>'+costumes[save.kit[i]]+'</strong>',()=>{save.kit[i]=cycle(save.kit[i]+1,5);persist();collection();select(3)},'row')+btn('Color <strong>'+paint[save.paint[i]]+'</strong>',()=>{save.paint[i]=cycle(save.paint[i]+1,10);persist();collection();select(4)},'row')+'</div>'+foot('Changes save automatically'),home)
 }
 function career(){
  state='career'
